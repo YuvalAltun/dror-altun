@@ -93,7 +93,7 @@ export async function routeMetadata(lang: Lang, segments: string[] | undefined):
   const description =
     route.kind === 'news'
       ? route.item.excerpt || item.title
-      : (route.item.quote || [route.item.name, route.item.role].filter(Boolean).join(', ') || item.title)
+      : route.item.quote || route.item.excerpt || item.title
   return buildMetadata({
     lang,
     path: route.path,

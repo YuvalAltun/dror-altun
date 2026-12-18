@@ -47,6 +47,12 @@ const catOrder = (c: string | null) => {
   return i < 0 ? STORY_CATEGORIES.length : i
 }
 
+/** Wrap a quote in quotation marks (״…״ / “…”) unless the text already has them. */
+function quoted(q: string, lang: Lang) {
+  if (/^["“״]/.test(q)) return q
+  return lang === 'he' ? `״${q}״` : `“${q}”`
+}
+
 export default async function Stories({ lang }: { lang: Lang }) {
   const tx = T[lang]
   const stories = await getStories(lang)
@@ -59,7 +65,8 @@ export default async function Stories({ lang }: { lang: Lang }) {
     title: s.title,
     name: s.name,
     role: s.role,
-    quote: s.quote,
+    quote: s.quote ? quoted(s.quote.trim(), lang) : '',
+    excerpt: s.excerpt,
     href: encodePath(s.path),
   }))
 

@@ -32,7 +32,17 @@ const T = {
 
 /** Chevron pointing to the inline start (flipped for right-to-left in CSS). */
 const Chevron = () => (
-  <svg className={styles.chev} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden focusable={false}>
+  <svg
+    className={styles.chev}
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    aria-hidden
+    focusable={false}
+  >
     <path d="M15 6l-6 6 6 6" />
   </svg>
 )
@@ -63,7 +73,6 @@ export function Gallery({ lang, photos }: { lang: Lang; photos: Photo[] }) {
       lastId.current = photo.id
       if (!d.open) {
         d.showModal()
-        document.documentElement.style.overflow = 'hidden'
       }
       closeBtn.current?.focus()
     } else if (d.open) {
@@ -72,7 +81,6 @@ export function Gallery({ lang, photos }: { lang: Lang; photos: Photo[] }) {
   }, [photo])
 
   const onClosed = () => {
-    document.documentElement.style.overflow = ''
     setCur(null)
     const id = lastId.current
     if (id !== null) thumbs.current.get(id)?.focus()
@@ -96,7 +104,13 @@ export function Gallery({ lang, photos }: { lang: Lang; photos: Photo[] }) {
         </div>
         <div role="group" aria-label={L.filter} className={styles.chips}>
           {chips.map((c) => (
-            <button key={c.value} type="button" className={styles.chip} aria-pressed={cat === c.value} onClick={() => setCat(c.value)}>
+            <button
+              key={c.value}
+              type="button"
+              className={styles.chip}
+              aria-pressed={cat === c.value}
+              onClick={() => setCat(c.value)}
+            >
               {c.label}
             </button>
           ))}
@@ -143,7 +157,13 @@ export function Gallery({ lang, photos }: { lang: Lang; photos: Photo[] }) {
           if (e.target === e.currentTarget) close()
         }}
       >
-        <button ref={closeBtn} type="button" className={styles.close} aria-label={L.close} onClick={close}>
+        <button
+          ref={closeBtn}
+          type="button"
+          className={styles.close}
+          aria-label={L.close}
+          onClick={close}
+        >
           <CloseIcon size={22} />
         </button>
         {photo ? (
@@ -158,13 +178,23 @@ export function Gallery({ lang, photos }: { lang: Lang; photos: Photo[] }) {
           />
         ) : null}
         <div className={styles.controls}>
-          <button type="button" className={styles.nav} aria-label={L.prev} onClick={() => cur !== null && show(cur - 1)}>
+          <button
+            type="button"
+            className={styles.nav}
+            aria-label={L.prev}
+            onClick={() => cur !== null && show(cur - 1)}
+          >
             <Chevron />
           </button>
           <span className={styles.caption} aria-live="polite">
             {photo ? `${photo.caption} (${(cur ?? 0) + 1} / ${n})` : ''}
           </span>
-          <button type="button" className={`${styles.nav} ${styles.next}`} aria-label={L.next} onClick={() => cur !== null && show(cur + 1)}>
+          <button
+            type="button"
+            className={`${styles.nav} ${styles.next}`}
+            aria-label={L.next}
+            onClick={() => cur !== null && show(cur + 1)}
+          >
             <Chevron />
           </button>
         </div>

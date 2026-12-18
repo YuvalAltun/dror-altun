@@ -30,6 +30,14 @@ const SKIP_POSTS = new Set([1, 907]) // "Hello world!"; 907 is the English versi
 const EN_POST_OF: Record<number, number> = { 898: 907 }
 const PINNED_POST = 1380 // the "latest summary" highlighted on What's new
 const EN_TITLE_OVERRIDES: Record<number, string> = { 1380: 'Highlights, August to October 2026' }
+/** The pinned summary had hand-written highlights on the What's new page instead of a summary. */
+const SUMMARY_OVERRIDES: Record<number, { he: string; en: string; image: string }> = {
+  1380: {
+    he: 'הקבלן החל בעבודות התשתית, צורית תשתתף בתחזוקת האתר, קמפיין אוקטובר גייס כ־20,000 ₪ – ולהשלמת האתר חסרים עדיין כמיליון ₪.',
+    en: 'Infrastructure works have begun, Tzurit will share in maintaining the site, and an October campaign raised about ₪20,000 – about ₪1 million is still needed to complete the site.',
+    image: '2026/10/WhatsApp-Image-2026-10-26-at-22.54.01.jpeg',
+  },
+}
 
 /** Hebrew story id → English story id (same text, translated). */
 const STORY_PAIRS: Record<number, number> = {
@@ -108,7 +116,6 @@ function findMedia(maps: MediaMaps, raw: string): number | undefined {
 }
 
 // ---------------------------------------------------------------- rich text
-let editorConfig: Awaited<ReturnType<typeof editorConfigFactory.default>>
 
 function cleanWpHtml(html: string) {
   const doc = new JSDOM(`<body>${html}</body>`).window.document
@@ -195,7 +202,8 @@ async function importNews(payload: Payload, maps: MediaMaps, missing: Set<string
   for (const p of all.filter((p) => !SKIP_POSTS.has(p.id))) {
     const meta = he[p.id]
     const { content, firstImage } = toLexical(p.content.rendered, maps, missing)
-    const image = (p.featured_media && maps.byWpId.get(p.featured_media)) || firstImage
+    const override = SUMMARY_OVERRIDES[p.id]
+    const image = (p.featured_media && maps.byWpId.get(p.featured_media)) || firstImage || (override && findMedia(maps, override.image))
     const slug = decode(p.slug)
     const enMeta = en[p.id]
     const enPost = EN_POST_OF[p.id] ? byId.get(EN_POST_OF[p.id]) : undefined
@@ -206,7 +214,7 @@ async function importNews(payload: Payload, maps: MediaMaps, missing: Set<string
       p.id,
       {
         title: meta?.[1] ?? text(p.title.rendered),
-        excerpt: meta?.[2] ?? '',
+        excerpt: meta?.[2] ?? override?.he ?? '',
         content,
         slug,
         publishedAt: new Date(p.date_gmt + 'Z').toISOString(),
@@ -217,7 +225,7 @@ async function importNews(payload: Payload, maps: MediaMaps, missing: Set<string
       enTitle
         ? {
             title: enTitle,
-            excerpt: enMeta?.[2] ?? '',
+            excerpt: enMeta?.[2] ?? override?.en ?? '',
             slug: enPost ? decode(enPost.slug) : undefined,
             content: enPost ? toLexical(enPost.content.rendered, maps, missing).content : null,
           }
@@ -381,7 +389,8 @@ async function importRedirects(payload: Payload) {
 
 // ---------------------------------------------------------------- main
 const payload = await getPayload({ config })
-editorConfig = await editorConfigFactory.default({ config: payload.config })
+// Used by toLexical(); the functions above only run after this line.
+const editorConfig = await editorConfigFactory.default({ config: payload.config })
 const missing = new Set<string>()
 const maps = await importMedia(payload)
 await importNews(payload, maps, missing)

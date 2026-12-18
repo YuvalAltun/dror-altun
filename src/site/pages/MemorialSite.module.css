@@ -426,10 +426,9 @@
   height: 30px;
   border-radius: 50%;
   background: #fff;
+  color: var(--green);
   flex: none;
 }
-.navIcon img {
-  width: 20px;
-  height: 20px;
+.navIcon svg {
   display: block;
 }

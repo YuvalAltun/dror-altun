@@ -26,9 +26,21 @@ const PORTFOLIO_PDF: Record<Lang, string> = {
 const RENDERING = 'https://www.youtube-nocookie.com/embed/LuRpK44wl4o?rel=0&start=137'
 const LAT_LNG = '32.9007461,35.2549388'
 const NAV = [
-  { key: 'waze', url: `https://waze.com/ul?ll=${LAT_LNG}&navigate=yes`, icon: 'waze.com' },
-  { key: 'gmaps', url: `https://www.google.com/maps/dir/?api=1&destination=${LAT_LNG}`, icon: 'maps.google.com' },
+  { key: 'waze', url: `https://waze.com/ul?ll=${LAT_LNG}&navigate=yes` },
+  { key: 'gmaps', url: `https://www.google.com/maps/dir/?api=1&destination=${LAT_LNG}` },
 ] as const
+
+/** Local brand-neutral icons (no third-party requests). */
+const NavArrowIcon = () => (
+  <svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable={false}>
+    <path d="M21 3 3 10.5l7.5 3 3 7.5z" />
+  </svg>
+)
+const PinIcon = () => (
+  <svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable={false}>
+    <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+  </svg>
+)
 
 /** Budget items in thousands of ₪ (same order in both languages). */
 const BUDGET = [880, 250, 210, 150, 120, 85, 75, 10]
@@ -319,8 +331,7 @@ export default async function MemorialSite({ lang }: { lang: Lang }) {
             {NAV.map((n) => (
               <a key={n.key} className={styles.navBtn} href={n.url}>
                 <span className={styles.navIcon}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- tiny external favicon, as on the original */}
-                  <img src={`https://www.google.com/s2/favicons?domain=${n.icon}&sz=64`} alt="" width={20} height={20} loading="lazy" />
+                  {n.key === 'waze' ? <NavArrowIcon /> : <PinIcon />}
                 </span>
                 {tx[n.key]}
               </a>

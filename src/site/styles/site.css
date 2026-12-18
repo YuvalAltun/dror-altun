@@ -97,6 +97,11 @@ p {
   white-space: nowrap;
 }
 
+/* No page scrolling behind modal dialogs (gallery lightbox) */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* ---------- Layout helpers ---------- */
 
 .container {
@@ -335,7 +340,7 @@ p {
       animation-timeline: view();
       animation-range: entry 10% entry 100%;
     }
-    [dir='ltr'] .hand {
+    [dir='ltr'] .hand:not([dir='rtl']) {
       animation-name: inkl;
     }
   }

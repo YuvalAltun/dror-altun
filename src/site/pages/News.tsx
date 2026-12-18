@@ -79,10 +79,12 @@ export default async function News({ lang }: { lang: Lang }) {
 
       {featured ? (
         <section id="latest" className={styles.featuredWrap} aria-labelledby="latest-title">
-          <div className={`container ${styles.featured}`}>
-            <div className={styles.featuredMedia}>
-              {featured.image ? <Image src={featured.image.url} alt={featured.image.alt} fill sizes="(max-width: 720px) 100vw, 620px" /> : null}
-            </div>
+          <div className={`container ${styles.featured}${featured.image ? '' : ` ${styles.noMedia}`}`}>
+            {featured.image ? (
+              <div className={styles.featuredMedia}>
+                <Image src={featured.image.url} alt={featured.image.alt} fill sizes="(max-width: 720px) 100vw, 620px" />
+              </div>
+            ) : null}
             <div className={styles.featuredBody}>
               <p className={styles.kicker}>
                 {tx.latest}, <time dateTime={featured.date}>{featuredDate(featured.date, lang)}</time>

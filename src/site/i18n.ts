@@ -94,7 +94,7 @@ export function formatDate(date: string | Date, lang: Lang): string {
   }).formatToParts(d)
   const get = (t: string) => parts.find((p) => p.type === t)?.value
   void lang
-  return `${get('day')}.${get('month')}.${get('year')}`
+  return `${Number(get('day'))}.${Number(get('month'))}.${get('year')}`
 }
 
 /** 1,780,000 ₪ (he) / ₪1,780,000 (en) */

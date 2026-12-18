@@ -352,7 +352,13 @@
   padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px);
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
   background:
-    repeating-linear-gradient(to bottom, transparent 0, transparent 47px, #dfe6f0 47px, #dfe6f0 48px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 47px,
+      #dfe6f0 47px,
+      #dfe6f0 48px
+    ),
     #fbfbf6;
 }
 .margin {
@@ -420,9 +426,6 @@
   .ch {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
-  }
-  .heroText {
-    padding-bottom: 8px;
   }
 }
 

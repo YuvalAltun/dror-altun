@@ -89,6 +89,16 @@
   font-size: 16px;
   color: #33402f;
 }
+.excerpt {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .simpleFoot {
   margin-top: auto;
 }

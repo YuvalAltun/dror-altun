@@ -32,6 +32,8 @@ export type NewsItem = {
 export type StoryItem = {
   id: number
   title: string
+  /** First lines of the story as plain text (for cards and search snippets). */
+  excerpt: string
   name: string
   role: string
   quote: string
@@ -69,9 +71,24 @@ const toNews = (p: Post, lang: Lang): NewsItem => ({
   pinned: Boolean(p.pinned),
 })
 
+/** Plain text of a rich-text field, cut at a word boundary. */
+export function plainText(data: unknown, max = 180): string {
+  const parts: string[] = []
+  const walk = (n: { text?: string; children?: unknown[]; type?: string }) => {
+    if (typeof n.text === 'string') parts.push(n.text)
+    n.children?.forEach((c) => walk(c as typeof n))
+    if (n.type === 'paragraph' || n.type === 'heading') parts.push(' ')
+  }
+  const root = (data as { root?: unknown } | null)?.root
+  if (root) walk(root as never)
+  const t = parts.join('').replace(/\s+/g, ' ').trim()
+  return t.length > max ? t.slice(0, max).replace(/\s\S*$/, '') + '…' : t
+}
+
 const toStory = (s: Story, lang: Lang): StoryItem => ({
   id: s.id,
   title: s.title ?? '',
+  excerpt: plainText(s.content),
   name: s.name ?? '',
   role: s.role ?? '',
   quote: s.quote ?? '',

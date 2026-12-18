@@ -61,6 +61,7 @@
   background: var(--green);
   color: var(--cream);
   padding: 72px 24px;
+  scroll-margin-top: 60px; /* keep the heading clear of the sticky header on #contact */
 }
 .contactH2 {
   margin: 0 0 8px;

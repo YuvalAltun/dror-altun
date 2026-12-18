@@ -29,14 +29,19 @@ export function MobileMenu({ lang, nav, altHref }: { lang: Lang; nav: NavItem[];
     button.current?.focus()
   }, [])
 
-  useEffect(() => {
-    if (!open) return
+  /** Open the menu, listing the sections of the current page. */
+  const openMenu = () => {
     setSections(
       Array.from(document.querySelectorAll<HTMLElement>('main section[id]')).flatMap((s) => {
         const h = s.querySelector('h2')
         return h?.textContent ? [{ id: s.id, label: h.textContent.trim() }] : []
       }),
     )
+    setOpen(true)
+  }
+
+  useEffect(() => {
+    if (!open) return
     document.body.style.overflow = 'hidden'
     panel.current?.querySelector<HTMLElement>('button')?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
@@ -66,7 +71,7 @@ export function MobileMenu({ lang, nav, altHref }: { lang: Lang; nav: NavItem[];
         aria-label={t('menu', lang)}
         aria-expanded={open}
         aria-controls="site-menu"
-        onClick={() => setOpen(true)}
+        onClick={openMenu}
       >
         <MenuIcon />
       </button>

@@ -12,6 +12,7 @@ export type StoryCard = {
   name: string
   role: string
   quote: string
+  excerpt: string
   href: string
 }
 
@@ -45,6 +46,8 @@ export function StoryGrid({
               {readLabel}
             </Link>
           )
+          // Byline for simple cards: only the parts that the title does not already say.
+          const byline = [s.name, s.role].filter((x) => x && !s.title.includes(x)).join(' · ')
           return s.quote ? (
             <article key={s.id} className={styles.card} hidden={hidden}>
               <blockquote className={styles.quote}>
@@ -61,7 +64,8 @@ export function StoryGrid({
           ) : (
             <article key={s.id} className={`${styles.card} ${styles.simple}`} hidden={hidden}>
               <h3 className={styles.title}>{s.title}</h3>
-              {s.name || s.role ? <p className={styles.byline}>{[s.name, s.role].filter(Boolean).join(' · ')}</p> : null}
+              {byline ? <p className={styles.byline}>{byline}</p> : null}
+              {s.excerpt ? <p className={styles.excerpt}>{s.excerpt}</p> : null}
               <div className={styles.simpleFoot}>{read}</div>
             </article>
           )
