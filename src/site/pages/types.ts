@@ -16,5 +16,7 @@ export type PageMeta = {
  */
 export type PageModule = {
   meta: Record<Lang, PageMeta>
+  /** The page renders its own minimal header/footer instead of the site's (landing pages). */
+  bare?: boolean
   default: (props: { lang: Lang }) => React.ReactNode | Promise<React.ReactNode>
 }

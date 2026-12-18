@@ -133,6 +133,16 @@ export async function SiteRoute({ lang, segments }: { lang: Lang; segments: stri
             ]),
             ...(route.key === 'ourDror' ? [personLd(lang)] : []),
           ]
+    if (PAGE_MODULES[route.key].bare) {
+      return (
+        <>
+          <JsonLd items={ld} />
+          <main id="main">
+            <Page lang={lang} />
+          </main>
+        </>
+      )
+    }
     return (
       <SiteShell lang={lang} current={route.path} altHref={altHref}>
         <JsonLd items={ld} />
