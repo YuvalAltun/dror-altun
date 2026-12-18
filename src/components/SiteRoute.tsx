@@ -57,8 +57,8 @@ export async function SiteRoute({ path, lang }: { path: string; lang: Lang }) {
   const r = await resolvePath(path)
   if (!r) notFound()
   if (r.kind === 'redirect') {
-    if (r.permanent) permanentRedirect(r.to)
-    redirect(r.to)
+    if (r.permanent) permanentRedirect(encodeURI(safeDecode(r.to)))
+    redirect(encodeURI(safeDecode(r.to)))
   }
 
   if (r.kind === 'page') {
