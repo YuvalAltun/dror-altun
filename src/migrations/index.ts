@@ -1,5 +1,6 @@
 import * as migration_20261218_091942_initial from './20261218_091942_initial';
 import * as migration_20261218_094303_fundraising_as_of from './20261218_094303_fundraising_as_of';
+import * as migration_20261218_095552_blob_storage_fields from './20261218_095552_blob_storage_fields';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261218_094303_fundraising_as_of.up,
     down: migration_20261218_094303_fundraising_as_of.down,
-    name: '20261218_094303_fundraising_as_of'
+    name: '20261218_094303_fundraising_as_of',
+  },
+  {
+    up: migration_20261218_095552_blob_storage_fields.up,
+    down: migration_20261218_095552_blob_storage_fields.down,
+    name: '20261218_095552_blob_storage_fields'
   },
 ];

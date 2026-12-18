@@ -169,6 +169,7 @@ export interface Media {
   id: number;
   alt?: string | null;
   wpPath?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -488,6 +489,7 @@ export interface StoriesSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   wpPath?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

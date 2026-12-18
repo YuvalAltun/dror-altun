@@ -34,7 +34,8 @@ npm run dev            # http://localhost:3000, admin at /admin
 
 Locally the database schema is pushed automatically. In production the schema is managed by
 migrations (`src/migrations`) that run during the Vercel build (`npm run ci`). After changing
-collections/fields, run `npm run migrate:create -- <name>` and commit the generated files.
+collections/fields, run `npm run migrate:create -- <name>` and commit the generated files (the script enables the
+Blob plugin with a placeholder token, because the plugin adds columns to `media`).
 
 ### Importing from WordPress
 

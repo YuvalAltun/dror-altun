@@ -15,7 +15,7 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "import:wp": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import-wp.ts",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
-    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation BLOB_READ_WRITE_TOKEN=vercel_blob_rw_schemaonly_0000 payload migrate:create",
     "typecheck": "tsc --noEmit",
     "ci": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build"
   },
