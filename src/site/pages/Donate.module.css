@@ -512,7 +512,8 @@
     background: linear-gradient(to top, rgba(8, 20, 11, 1) 44%, rgba(8, 20, 11, 0) 72%);
   }
   .heroText {
-    padding: 0 20px 86px;
+    /* Top padding keeps the headline clear of the absolute top bar on short screens */
+    padding: 84px 20px 86px;
   }
   .dn .hero h1 {
     font-size: 50px;
