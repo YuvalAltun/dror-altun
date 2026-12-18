@@ -1,0 +1,182 @@
+/* ---------- Intro ---------- */
+
+.intro {
+  padding: 64px 24px 80px;
+}
+.introGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 56px;
+  align-items: center;
+}
+.h1 {
+  margin: 0 0 16px;
+  font-weight: 900;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1.05;
+}
+.lead {
+  margin: 0 0 28px;
+  font-size: 20px;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.actions :global(.btn) {
+  padding: 15px 26px;
+}
+.actions :global(.btn-dark) {
+  padding: 13px 24px;
+}
+.download {
+  gap: 10px;
+  font-weight: 700;
+  background: var(--green);
+  color: var(--cream);
+}
+.download:hover {
+  background: var(--green-hover);
+  color: var(--cream);
+}
+
+.cover {
+  display: block;
+  transform: rotate(-2deg);
+  box-shadow: 0 30px 60px -28px rgba(20, 40, 25, 0.55);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover {
+    transition:
+      transform 0.5s var(--ease),
+      box-shadow 0.3s;
+  }
+  .cover:hover {
+    transform: rotate(-1deg) translateY(-4px);
+  }
+}
+
+/* ---------- What's inside ---------- */
+
+.inside {
+  padding: 0 24px 72px;
+}
+.insideGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 48px;
+}
+.h2 {
+  margin: 0 0 12px;
+  font-size: 38px;
+  line-height: 1.2;
+}
+.list {
+  margin: 0;
+}
+.item {
+  padding: 18px 0;
+  border-top: 1px solid #d5dbcb;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 16px;
+}
+.item dt {
+  color: var(--green);
+  font-size: 19px;
+  font-weight: 700;
+}
+.item dd {
+  margin: 0;
+  font-size: 18px;
+}
+@media (max-width: 640px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+.figure {
+  margin: 0;
+}
+.video {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--green-deep);
+}
+.video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---------- Questions ---------- */
+
+.ask {
+  background: #e2e7dc;
+  padding: 56px 24px;
+}
+.askInner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.h2sm {
+  margin: 0 0 6px;
+  font-size: 32px;
+  line-height: 1.2;
+}
+.contact {
+  margin: 0;
+  font-size: 18px;
+  font-style: normal;
+}
+.contact a {
+  color: inherit;
+  text-decoration-color: rgba(31, 58, 38, 0.35);
+  text-underline-offset: 3px;
+}
+.contact a:hover {
+  color: var(--green);
+  text-decoration-color: currentColor;
+}
+.tax {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.whatsapp {
+  background: var(--green);
+  color: var(--cream);
+  font-weight: 700;
+  padding: 14px 24px;
+  border-radius: 999px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.whatsapp:hover {
+  background: var(--green-hover);
+  color: var(--cream);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .whatsapp:hover {
+    transform: translateY(-2px);
+  }
+}

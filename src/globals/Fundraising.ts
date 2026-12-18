@@ -6,6 +6,7 @@ export const Fundraising: GlobalConfig = {
   slug: 'fundraising',
   label: { he: 'נתוני גיוס', en: 'Fundraising figures' },
   admin: {
+    group: { he: 'תוכן', en: 'Content' },
     description: {
       he: 'הסכום, האחוז ומדרגות ההתקדמות מוצגים בעמוד הבית, בעמוד מעלות דרור ובעמודי התרומה – בעברית ובאנגלית. התאריך "נכון ל־" מתעדכן לבד כשמשנים את הסכומים.',
       en: 'Amount, percentage and progress steps are shown on the home, Ma’alot Dror and donation pages in both languages. The "as of" date updates automatically when the figures change.',

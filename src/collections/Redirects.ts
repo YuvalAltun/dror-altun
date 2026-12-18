@@ -17,6 +17,7 @@ export const Redirects: CollectionConfig = {
     plural: { he: 'הפניות', en: 'Redirects' },
   },
   admin: {
+    group: { he: 'הגדרות', en: 'Settings' },
     useAsTitle: 'from',
     defaultColumns: ['from', 'to', 'permanent'],
     description: {

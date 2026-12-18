@@ -12,6 +12,7 @@ export const Gallery: CollectionConfig = {
   // Drag-and-drop ordering in the list view; the site shows photos in this order.
   orderable: true,
   admin: {
+    group: { he: 'תוכן', en: 'Content' },
     useAsTitle: 'caption',
     defaultColumns: ['image', 'caption', 'category', 'onHome'],
     description: {

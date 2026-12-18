@@ -10,6 +10,7 @@ export const Media: CollectionConfig = {
     read: () => true,
   },
   admin: {
+    group: { he: 'תוכן', en: 'Content' },
     defaultColumns: ['filename', 'alt', 'mimeType', 'updatedAt'],
   },
   fields: [

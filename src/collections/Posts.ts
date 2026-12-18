@@ -48,6 +48,7 @@ export const Posts: CollectionConfig = {
     plural: { he: 'מה חדש', en: 'News' },
   },
   admin: {
+    group: { he: 'תוכן', en: 'Content' },
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],
     description: {
@@ -114,6 +115,7 @@ export const Stories: CollectionConfig = {
     plural: { he: 'משפחה וחברים מספרים', en: 'Family & friends share' },
   },
   admin: {
+    group: { he: 'תוכן', en: 'Content' },
     useAsTitle: 'title',
     defaultColumns: ['title', 'name', 'category', 'publishedAt', '_status'],
     description: {

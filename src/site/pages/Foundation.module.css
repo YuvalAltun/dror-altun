@@ -1,0 +1,136 @@
+/* ---------- About ---------- */
+
+.about {
+  padding: 72px 24px;
+}
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+.h1 {
+  margin: 6px 0 18px;
+  font-weight: 900;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1.05;
+}
+.intro {
+  margin: 0 0 24px;
+  font-size: 19px;
+}
+.h2 {
+  margin: 0 0 14px;
+  font-size: 30px;
+  line-height: 1.2;
+}
+.goals {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 18px;
+}
+
+/* Board and officers: a definition list styled like the original's small headings */
+.people {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.people dt {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--green);
+}
+.people dd {
+  margin: 0;
+}
+
+/* ---------- Contact ---------- */
+
+.contact {
+  background: var(--green);
+  color: var(--cream);
+  padding: 72px 24px;
+}
+.contactH2 {
+  margin: 0 0 8px;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.1;
+  color: var(--cream);
+}
+.contactLead {
+  margin: 0 0 30px;
+  color: var(--sage);
+  font-size: 18px;
+}
+.grid {
+  font-style: normal;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--cream);
+  color: var(--green);
+  border-radius: 6px;
+  padding: 22px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition:
+    background-color 0.2s,
+    transform 0.3s var(--ease);
+}
+.card svg {
+  flex: none;
+}
+.card b {
+  display: block;
+  font-size: 18px;
+}
+a.card:hover {
+  background: #fff;
+  color: var(--green);
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.card:hover {
+    transform: translateY(-3px);
+  }
+}
+.post {
+  background: rgba(238, 241, 234, 0.08);
+  color: var(--cream);
+}
+
+.actions {
+  margin-top: 36px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.actions :global(.btn) {
+  padding: 13px 26px;
+  font-size: 18px;
+}
+.actions :global(.btn-ghost-light) {
+  border-color: var(--cream);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .about,
+  .contact {
+    padding: 56px 20px;
+  }
+}

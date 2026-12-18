@@ -7,6 +7,7 @@ export const Users: CollectionConfig = {
     plural: { he: 'משתמשים', en: 'Users' },
   },
   admin: {
+    group: { he: 'הגדרות', en: 'Settings' },
     useAsTitle: 'email',
   },
   auth: true,
