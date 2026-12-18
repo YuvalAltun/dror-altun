@@ -1,0 +1,36 @@
+.meter {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 6px 0 4px;
+}
+
+.flip {
+  transform: scaleX(-1);
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meter rect {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grow 0.7s var(--ease) both;
+  }
+  .meter circle {
+    animation: pulse 2.2s 1.6s ease-in-out infinite;
+  }
+  /* Steps rise one after another */
+  .meter rect {
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  @supports (animation-timeline: view()) {
+    .meter {
+      view-timeline-name: --meter;
+    }
+    .meter rect {
+      animation-timeline: --meter;
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}

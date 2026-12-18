@@ -1,119 +1,183 @@
 import type { CollectionConfig, Field } from 'payload'
 
-import { languageField, pathField, slugField, wpIdField } from '../fields/shared'
+import { publishedAtField, slugField, wpIdField, type Lang } from '../fields/shared'
 import { revalidateSite } from '../lib/revalidate'
+import { NEWS_CATEGORIES, STORY_CATEGORIES, selectOptions } from '../site/categories'
+import { newsPath, storyPath } from '../site/urls'
 
-export function postPath(lang: string, slug: string, date: string | Date): string {
-  // Matches WordPress permalinks: /YYYY/MM/DD/slug/ (English under /en/)
-  const d = new Date(date)
-  const tz = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jerusalem',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(d) // YYYY-MM-DD
-  const [y, m, day] = tz.split('-')
-  return `${lang === 'en' ? '/en' : ''}/${y}/${m}/${day}/${slug}/`
+const SHOWN_IN_LANGUAGE = {
+  he: 'הפריט מופיע בכל שפה שבה מולאה לו כותרת. כדי שיופיע גם באנגלית – עברו ללשונית English (בראש העמוד) ומלאו כותרת.',
+  en: 'An item appears in each language that has a title. To show it in Hebrew too, switch the locale at the top and fill in a title.',
 }
 
-export const storyPath = (_lang: string, slug: string) => `/stories/${slug}/`
+const title: Field = {
+  name: 'title',
+  label: { he: 'כותרת', en: 'Title' },
+  type: 'text',
+  localized: true,
+  admin: { description: SHOWN_IN_LANGUAGE },
+}
 
-const commonFields = (kind: 'post' | 'story'): Field[] => [
-  {
-    name: 'title',
-    label: { he: 'כותרת', en: 'Title' },
-    type: 'text',
-    required: true,
-  },
-  {
-    name: 'content',
-    label: { he: 'תוכן', en: 'Content' },
-    type: 'richText',
-  },
-  {
-    name: 'excerpt',
-    label: { he: 'תקציר', en: 'Excerpt' },
-    type: 'textarea',
-    admin: {
-      description:
-        kind === 'story'
-          ? { he: 'מוצג בכרטיס הסיפור ברשימה. אם ריק – נלקחת תחילת הסיפור.', en: 'Shown on the story card. If empty, the start of the story is used.' }
-          : { he: 'אם ריק – נלקחת תחילת הכתבה.', en: 'If empty, the start of the post is used.' },
+const content: Field = {
+  name: 'content',
+  label: { he: 'תוכן', en: 'Content' },
+  type: 'richText',
+  localized: true,
+  admin: {
+    description: {
+      he: 'אפשר להוסיף תמונות וסרטונים עם הכפתור + או בהקלדת /',
+      en: 'Add images and videos with the + button or by typing /',
     },
   },
-  languageField,
-  slugField,
-  {
-    name: 'publishedAt',
-    label: { he: 'תאריך פרסום', en: 'Published date' },
-    type: 'date',
-    required: true,
-    defaultValue: () => new Date().toISOString(),
-    admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
-  },
-  {
-    name: 'featuredImage',
-    label: { he: 'תמונה ראשית', en: 'Featured image' },
-    type: 'upload',
-    relationTo: 'media',
-    admin: { position: 'sidebar' },
-  },
-  pathField,
-  wpIdField,
-]
+}
+
+const previewPath =
+  (kind: 'news' | 'story') =>
+  (doc: Record<string, unknown>, { locale }: { locale: string }): string | null => {
+    const lang = (locale === 'en' ? 'en' : 'he') as Lang
+    const slug = typeof doc.slug === 'string' ? doc.slug : null
+    if (!slug) return null
+    if (kind === 'story') return storyPath(lang, slug)
+    return typeof doc.publishedAt === 'string' ? newsPath(lang, slug, doc.publishedAt) : null
+  }
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: {
-    singular: { he: 'עדכון (מה חדש)', en: 'News post' },
+    singular: { he: 'עדכון', en: 'News item' },
     plural: { he: 'מה חדש', en: 'News' },
   },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'language', 'publishedAt', '_status'],
-    preview: (doc) => (typeof doc?.path === 'string' ? doc.path : null),
+    defaultColumns: ['title', 'category', 'publishedAt', '_status'],
+    description: {
+      he: 'עדכונים לעמוד "מה חדש" ולעמוד הבית. שלושת העדכונים האחרונים מוצגים בעמוד הבית.',
+      en: 'Updates for the "What’s new" page and the home page (the latest three are shown there).',
+    },
+    preview: previewPath('news'),
   },
   defaultSort: '-publishedAt',
   access: {
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
   },
   versions: { drafts: true, maxPerDoc: 20 },
-  hooks: {
-    beforeChange: [
-      ({ data }) => {
-        if (data.slug && data.publishedAt) data.path = postPath(data.language ?? 'he', data.slug, data.publishedAt)
-        return data
+  hooks: { afterChange: [() => revalidateSite()], afterDelete: [() => revalidateSite()] },
+  fields: [
+    title,
+    {
+      name: 'excerpt',
+      label: { he: 'תקציר', en: 'Summary' },
+      type: 'textarea',
+      localized: true,
+      admin: {
+        description: {
+          he: 'משפט או שניים שמוצגים ברשימת העדכונים ובשיתוף ברשתות.',
+          en: 'One or two sentences shown in the news list and when shared.',
+        },
       },
-    ],
-    afterChange: [async ({ doc, previousDoc }) => revalidateSite([doc.path, previousDoc?.path])],
-  },
-  fields: commonFields('post'),
+    },
+    content,
+    publishedAtField,
+    {
+      name: 'category',
+      label: { he: 'נושא', en: 'Topic' },
+      type: 'select',
+      required: true,
+      defaultValue: 'site',
+      options: selectOptions(NEWS_CATEGORIES),
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'image',
+      label: { he: 'תמונה', en: 'Image' },
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { mimeType: { contains: 'image' } },
+      admin: { position: 'sidebar', description: { he: 'מוצגת בכרטיס העדכון.', en: 'Shown on the news card.' } },
+    },
+    {
+      name: 'pinned',
+      label: { he: 'עדכון מרכזי (מוצג ראשון בעמוד "מה חדש")', en: 'Highlight (shown first on “What’s new”)' },
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+    slugField,
+    wpIdField,
+  ],
 }
 
 export const Stories: CollectionConfig = {
   slug: 'stories',
   labels: {
     singular: { he: 'סיפור', en: 'Story' },
-    plural: { he: 'סיפורים', en: 'Stories' },
+    plural: { he: 'משפחה וחברים מספרים', en: 'Family & friends share' },
   },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'language', 'publishedAt', '_status'],
-    preview: (doc) => (typeof doc?.path === 'string' ? doc.path : null),
+    defaultColumns: ['title', 'name', 'category', 'publishedAt', '_status'],
+    description: {
+      he: 'סיפורים, הספדים ומילים לזכרו של דרור.',
+      en: 'Stories, eulogies and words in Dror’s memory.',
+    },
+    preview: previewPath('story'),
   },
   defaultSort: '-publishedAt',
   access: {
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
   },
   versions: { drafts: true, maxPerDoc: 20 },
-  hooks: {
-    beforeChange: [
-      ({ data }) => {
-        if (data.slug) data.path = storyPath(data.language ?? 'he', data.slug)
-        return data
+  hooks: { afterChange: [() => revalidateSite()], afterDelete: [() => revalidateSite()] },
+  fields: [
+    title,
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'name',
+          label: { he: 'מי מספר/ת', en: 'Told by' },
+          type: 'text',
+          localized: true,
+          admin: { width: '50%', description: { he: 'למשל: כליל', en: 'e.g. Clil' } },
+        },
+        {
+          name: 'role',
+          label: { he: 'הקשר לדרור', en: 'Relation to Dror' },
+          type: 'text',
+          localized: true,
+          admin: { width: '50%', description: { he: 'למשל: אשתו של דרור', en: 'e.g. Dror’s wife' } },
+        },
+      ],
+    },
+    {
+      name: 'quote',
+      label: { he: 'ציטוט נבחר', en: 'Highlighted quote' },
+      type: 'textarea',
+      localized: true,
+      admin: {
+        description: {
+          he: 'משפט מתוך הסיפור שמוצג בכרטיס (בלי מירכאות).',
+          en: 'A sentence from the story shown on its card (without quotation marks).',
+        },
       },
-    ],
-    afterChange: [async ({ doc, previousDoc }) => revalidateSite([doc.path, previousDoc?.path])],
-  },
-  fields: commonFields('story'),
+    },
+    content,
+    publishedAtField,
+    {
+      name: 'category',
+      label: { he: 'קבוצה', en: 'Group' },
+      type: 'select',
+      options: selectOptions(STORY_CATEGORIES),
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'onHome',
+      label: { he: 'להציג בעמוד הבית', en: 'Show on the home page' },
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: { he: 'עד שלושה סיפורים עם ציטוט.', en: 'Up to three stories with a quote.' } },
+    },
+    slugField,
+    wpIdField,
+  ],
 }

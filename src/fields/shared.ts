@@ -1,55 +1,49 @@
 import type { Field } from 'payload'
 
 export type Lang = 'he' | 'en'
+export const LANGS: Lang[] = ['he', 'en']
 
-/** WordPress (Polylang) category ids the original page scripts filter by. */
-export const WP_CATEGORY: Record<Lang, number> = { he: 28, en: 30 }
-
-export const languageField: Field = {
-  name: 'language',
-  label: { he: 'שפה', en: 'Language' },
-  type: 'select',
-  required: true,
-  defaultValue: 'he',
-  options: [
-    { label: 'עברית', value: 'he' },
-    { label: 'English', value: 'en' },
-  ],
-  index: true,
-  admin: { position: 'sidebar' },
+export function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
+  }
 }
 
+/** URL slug from a title: keeps Hebrew and Latin letters and digits, hyphen-separated. */
+export function slugify(title: string): string {
+  return title
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[״׳"'`’‘“”]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+}
+
+/** Localized slug, generated from the title of the same language when left empty. */
 export const slugField: Field = {
   name: 'slug',
   label: { he: 'כתובת (slug)', en: 'Slug' },
   type: 'text',
-  required: true,
+  localized: true,
   index: true,
   admin: {
     position: 'sidebar',
     description: {
-      he: 'החלק בכתובת העמוד. אפשר בעברית, מילים מופרדות במקף.',
-      en: 'The URL part. Hebrew is fine; separate words with hyphens.',
+      he: 'נוצרת אוטומטית מהכותרת. אפשר לשנות.',
+      en: 'Generated from the title. You can change it.',
     },
   },
   hooks: {
     beforeValidate: [
-      ({ value }) =>
-        typeof value === 'string'
-          ? value.trim().replace(/^\/+|\/+$/g, '').replace(/\s+/g, '-')
-          : value,
+      ({ value, siblingData }) => {
+        if (typeof value === 'string' && value.trim()) return slugify(safeDecode(value))
+        return typeof siblingData?.title === 'string' && siblingData.title ? slugify(siblingData.title) : value
+      },
     ],
   },
-}
-
-/** Full public path (with trailing slash). Computed by each collection's hook. */
-export const pathField: Field = {
-  name: 'path',
-  label: { he: 'כתובת מלאה', en: 'Full path' },
-  type: 'text',
-  unique: true,
-  index: true,
-  admin: { position: 'sidebar', readOnly: true },
 }
 
 export const wpIdField: Field = {
@@ -60,10 +54,12 @@ export const wpIdField: Field = {
   admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.wpId) },
 }
 
-export function safeDecode(s: string): string {
-  try {
-    return decodeURIComponent(s)
-  } catch {
-    return s
-  }
+export const publishedAtField: Field = {
+  name: 'publishedAt',
+  label: { he: 'תאריך', en: 'Date' },
+  type: 'date',
+  required: true,
+  index: true,
+  defaultValue: () => new Date().toISOString(),
+  admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'd.M.yyyy' } },
 }

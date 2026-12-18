@@ -1,5 +1,4 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { en } from '@payloadcms/translations/languages/en'
@@ -10,13 +9,12 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Gallery } from './collections/Gallery'
 import { Media } from './collections/Media'
-import { Pages } from './collections/Pages'
 import { Posts, Stories } from './collections/Posts'
 import { Redirects } from './collections/Redirects'
 import { Users } from './collections/Users'
 import { Fundraising } from './globals/Fundraising'
-import { SiteSettings } from './globals/SiteSettings'
 
 /**
  * PAYLOAD_SECRET if set; otherwise derived from the database connection string that the
@@ -47,8 +45,18 @@ export default buildConfig({
     supportedLanguages: { he, en },
     fallbackLanguage: 'he',
   },
-  collections: [Pages, Posts, Stories, Media, Redirects, Users],
-  globals: [Fundraising, SiteSettings],
+  collections: [Posts, Stories, Gallery, Media, Redirects, Users],
+  globals: [Fundraising],
+  // Every content item has Hebrew and English versions side by side (locale switcher in the admin).
+  localization: {
+    locales: [
+      { code: 'he', label: 'עברית', rtl: true },
+      { code: 'en', label: 'English' },
+    ],
+    defaultLocale: 'he',
+    // An item appears only in languages where it was written (see SHOWN_IN_LANGUAGE).
+    fallback: false,
+  },
   editor: lexicalEditor(),
   secret: payloadSecret(),
   typescript: {
@@ -70,13 +78,6 @@ export default buildConfig({
       token: process.env.BLOB_READ_WRITE_TOKEN,
       // Upload straight from the browser to Blob: avoids the 4.5MB function body limit (videos).
       clientUploads: true,
-    }),
-    seoPlugin({
-      collections: ['pages', 'posts', 'stories'],
-      uploadsCollection: 'media',
-      tabbedUI: false,
-      generateTitle: ({ doc }) => `${doc?.title ?? ''} - בדרכי - דרור אלטון`,
-      generateURL: ({ doc }) => `https://dror-altun.co.il${doc?.path ?? ''}`,
     }),
   ],
 })

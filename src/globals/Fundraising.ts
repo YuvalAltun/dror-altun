@@ -22,7 +22,7 @@ export const Fundraising: GlobalConfig = {
         return data
       },
     ],
-    afterChange: [async () => revalidateSite()],
+    afterChange: [() => revalidateSite()],
   },
   fields: [
     {

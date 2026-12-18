@@ -67,9 +67,9 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    pages: Page;
     posts: Post;
     stories: Story;
+    gallery: Gallery;
     media: Media;
     redirects: Redirect;
     users: User;
@@ -80,9 +80,9 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     stories: StoriesSelect<false> | StoriesSelect<true>;
+    gallery: GallerySelect<false> | GallerySelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -94,16 +94,14 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('he' | 'en') | ('he' | 'en')[];
   globals: {
     fundraising: Fundraising;
-    'site-settings': SiteSetting;
   };
   globalsSelect: {
     fundraising: FundraisingSelect<false> | FundraisingSelect<true>;
-    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
-  locale: null;
+  locale: 'he' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -132,31 +130,51 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Updates for the "What’s new" page and the home page (the latest three are shown there).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages".
+ * via the `definition` "posts".
  */
-export interface Page {
+export interface Post {
   id: number;
-  title: string;
-  html: string;
-  js?: string | null;
-  language: 'he' | 'en';
   /**
-   * The URL part. Hebrew is fine; separate words with hyphens.
+   * An item appears in each language that has a title. To show it in Hebrew too, switch the locale at the top and fill in a title.
    */
-  slug: string;
-  isHome?: boolean | null;
-  translation?: (number | null) | Page;
-  path?: string | null;
+  title?: string | null;
+  /**
+   * One or two sentences shown in the news list and when shared.
+   */
+  excerpt?: string | null;
+  /**
+   * Add images and videos with the + button or by typing /
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  publishedAt: string;
+  category: 'site' | 'memory' | 'media' | 'foundation';
+  /**
+   * Shown on the news card.
+   */
+  image?: (number | null) | Media;
+  pinned?: boolean | null;
+  /**
+   * Generated from the title. You can change it.
+   */
+  slug?: string | null;
   wpId?: number | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -169,7 +187,6 @@ export interface Media {
   id: number;
   alt?: string | null;
   wpPath?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -183,59 +200,32 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
- */
-export interface Post {
-  id: number;
-  title: string;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * If empty, the start of the post is used.
-   */
-  excerpt?: string | null;
-  language: 'he' | 'en';
-  /**
-   * The URL part. Hebrew is fine; separate words with hyphens.
-   */
-  slug: string;
-  publishedAt: string;
-  featuredImage?: (number | null) | Media;
-  path?: string | null;
-  wpId?: number | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
+ * Stories, eulogies and words in Dror’s memory.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "stories".
  */
 export interface Story {
   id: number;
-  title: string;
+  /**
+   * An item appears in each language that has a title. To show it in Hebrew too, switch the locale at the top and fill in a title.
+   */
+  title?: string | null;
+  /**
+   * e.g. Clil
+   */
+  name?: string | null;
+  /**
+   * e.g. Dror’s wife
+   */
+  role?: string | null;
+  /**
+   * A sentence from the story shown on its card (without quotation marks).
+   */
+  quote?: string | null;
+  /**
+   * Add images and videos with the + button or by typing /
+   */
   content?: {
     root: {
       type: string;
@@ -251,30 +241,39 @@ export interface Story {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Shown on the story card. If empty, the start of the story is used.
-   */
-  excerpt?: string | null;
-  language: 'he' | 'en';
-  /**
-   * The URL part. Hebrew is fine; separate words with hyphens.
-   */
-  slug: string;
   publishedAt: string;
-  featuredImage?: (number | null) | Media;
-  path?: string | null;
+  category?: ('fam' | 'unit' | 'friends') | null;
+  /**
+   * Up to three stories with a quote.
+   */
+  onHome?: boolean | null;
+  /**
+   * Generated from the title. You can change it.
+   */
+  slug?: string | null;
   wpId?: number | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Photos in the “Our Dror” gallery. Drag rows to reorder. Photos marked “On the home page” also appear in the “Moments” strip.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery".
+ */
+export interface Gallery {
+  id: number;
+  _order?: string | null;
+  image: number | Media;
+  /**
+   * Shown on the photo and used as its accessible description.
+   */
+  caption?: string | null;
+  category: 'child' | 'family' | 'trips' | 'unit' | 'friends' | 'memory';
+  onHome?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Send old URLs (e.g. from the previous site) to new ones.
@@ -342,16 +341,16 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'pages';
-        value: number | Page;
-      } | null)
-    | ({
         relationTo: 'posts';
         value: number | Post;
       } | null)
     | ({
         relationTo: 'stories';
         value: number | Story;
+      } | null)
+    | ({
+        relationTo: 'gallery';
+        value: number | Gallery;
       } | null)
     | ({
         relationTo: 'media';
@@ -409,50 +408,18 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages_select".
- */
-export interface PagesSelect<T extends boolean = true> {
-  title?: T;
-  html?: T;
-  js?: T;
-  language?: T;
-  slug?: T;
-  isHome?: T;
-  translation?: T;
-  path?: T;
-  wpId?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
-  content?: T;
   excerpt?: T;
-  language?: T;
-  slug?: T;
+  content?: T;
   publishedAt?: T;
-  featuredImage?: T;
-  path?: T;
+  category?: T;
+  image?: T;
+  pinned?: T;
+  slug?: T;
   wpId?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -463,24 +430,31 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface StoriesSelect<T extends boolean = true> {
   title?: T;
+  name?: T;
+  role?: T;
+  quote?: T;
   content?: T;
-  excerpt?: T;
-  language?: T;
-  slug?: T;
   publishedAt?: T;
-  featuredImage?: T;
-  path?: T;
+  category?: T;
+  onHome?: T;
+  slug?: T;
   wpId?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery_select".
+ */
+export interface GallerySelect<T extends boolean = true> {
+  _order?: T;
+  image?: T;
+  caption?: T;
+  category?: T;
+  onHome?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -489,7 +463,6 @@ export interface StoriesSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   wpPath?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -596,50 +569,12 @@ export interface Fundraising {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings".
- */
-export interface SiteSetting {
-  id: number;
-  headerHe?: string | null;
-  footerHe?: string | null;
-  headerEn?: string | null;
-  footerEn?: string | null;
-  templateJs?: string | null;
-  headCode?: string | null;
-  bodyCode?: string | null;
-  siteNameHe?: string | null;
-  siteNameEn?: string | null;
-  defaultImage?: (number | null) | Media;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "fundraising_select".
  */
 export interface FundraisingSelect<T extends boolean = true> {
   raised?: T;
   goal?: T;
   figuresUpdatedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings_select".
- */
-export interface SiteSettingsSelect<T extends boolean = true> {
-  headerHe?: T;
-  footerHe?: T;
-  headerEn?: T;
-  footerEn?: T;
-  templateJs?: T;
-  headCode?: T;
-  bodyCode?: T;
-  siteNameHe?: T;
-  siteNameEn?: T;
-  defaultImage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

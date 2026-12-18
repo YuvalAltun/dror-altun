@@ -11,11 +11,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
-    localPatterns: [
-      {
-        pathname: '/api/media/file/**',
-      },
-    ],
+    // Design images (public/images) and, in local development, uploads served by Payload.
+    localPatterns: [{ pathname: '/images/**' }, { pathname: '/api/media/file/**' }],
+    formats: ['image/avif', 'image/webp'],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

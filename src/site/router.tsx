@@ -1,0 +1,194 @@
+import type { Metadata } from 'next'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
+import { cache } from 'react'
+
+import { safeDecode, type Lang } from '../fields/shared'
+import { Article } from './components/Article'
+import { SiteShell } from './components/SiteShell'
+import {
+  findEnglishStoryPath,
+  findRedirect,
+  getNewsArticle,
+  getStory,
+  getTranslationPath,
+  type NewsArticle,
+  type StoryArticle,
+} from './data'
+import { PAGES, href, t, type PageKey } from './i18n'
+import { PAGE_MODULES } from './pages'
+import { JsonLd, articleLd, breadcrumbLd, buildMetadata, organizationLd, personLd, websiteLd } from './seo'
+import { encodePath } from './urls'
+
+/*
+ * One catch-all route per language renders everything:
+ *   fixed pages (src/site/pages)  →  news /YYYY/MM/DD/slug/  →  stories /stories/slug/
+ *   →  redirects managed in the admin  →  404
+ */
+
+type Route =
+  | { kind: 'page'; key: PageKey; path: string }
+  | { kind: 'news'; path: string; item: NewsArticle }
+  | { kind: 'story'; path: string; item: StoryArticle }
+  | { kind: 'redirect'; to: string; permanent: boolean }
+  | null
+
+/** Decoded public path with leading and trailing slash. */
+export function toPath(lang: Lang, segments: string[] | undefined): string {
+  const parts = [...(lang === 'en' ? ['en'] : []), ...(segments ?? []).map(safeDecode)]
+  return parts.length ? `/${parts.join('/')}/` : '/'
+}
+
+const pageByPath = new Map<string, PageKey>(
+  (Object.keys(PAGES) as PageKey[]).flatMap((k) => [
+    [PAGES[k].he, k],
+    [PAGES[k].en, k],
+  ]),
+)
+
+export const resolveRoute = cache(async (lang: Lang, segments: string[] | undefined): Promise<Route> => {
+  const path = toPath(lang, segments)
+  const key = pageByPath.get(path)
+  if (key && PAGES[key][lang] === path) return { kind: 'page', key, path }
+
+  const rest = (segments ?? []).map(safeDecode)
+  if (rest.length === 4 && /^\d{4}$/.test(rest[0]) && /^\d{2}$/.test(rest[1]) && /^\d{2}$/.test(rest[2])) {
+    const item = await getNewsArticle(lang, rest[3], [rest[0], rest[1], rest[2]])
+    if (item) return { kind: 'news', path: item.path, item }
+  }
+
+  if (rest.length === 2 && rest[0] === 'stories') {
+    const item = await getStory(lang, rest[1])
+    if (item) return { kind: 'story', path: item.path, item }
+    // English stories used to live at /stories/<english-slug>/ (without /en).
+    if (lang === 'he') {
+      const en = await findEnglishStoryPath(rest[1])
+      if (en) return { kind: 'redirect', to: en, permanent: true }
+    }
+  }
+
+  if (path === '/en/') return { kind: 'redirect', to: PAGES.home.en, permanent: true }
+
+  const r = await findRedirect(path)
+  if (r) return { kind: 'redirect', to: r.to, permanent: r.permanent }
+  return null
+})
+
+async function altPathOf(route: NonNullable<Route>, lang: Lang): Promise<string | null> {
+  const other: Lang = lang === 'he' ? 'en' : 'he'
+  if (route.kind === 'page') return PAGES[route.key][other]
+  if (route.kind === 'news') return getTranslationPath('posts', route.item.id, other)
+  if (route.kind === 'story') return getTranslationPath('stories', route.item.id, other)
+  return null
+}
+
+export async function routeMetadata(lang: Lang, segments: string[] | undefined): Promise<Metadata> {
+  const route = await resolveRoute(lang, segments)
+  if (!route || route.kind === 'redirect') return {}
+  const altPath = await altPathOf(route, lang)
+  if (route.kind === 'page') {
+    const meta = PAGE_MODULES[route.key].meta[lang]
+    return buildMetadata({ lang, path: route.path, altPath, ...meta, absoluteTitle: route.key === 'home' })
+  }
+  const item = route.item
+  const description =
+    route.kind === 'news'
+      ? route.item.excerpt || item.title
+      : (route.item.quote || [route.item.name, route.item.role].filter(Boolean).join(', ') || item.title)
+  return buildMetadata({
+    lang,
+    path: route.path,
+    altPath,
+    title: item.title,
+    description,
+    image: route.kind === 'news' ? route.item.image : null,
+    type: 'article',
+    publishedTime: item.date,
+    modifiedTime: item.updatedAt,
+  })
+}
+
+export async function SiteRoute({ lang, segments }: { lang: Lang; segments: string[] | undefined }) {
+  const route = await resolveRoute(lang, segments)
+  if (!route) notFound()
+  if (route.kind === 'redirect') {
+    const to = encodePath(safeDecode(route.to))
+    if (route.permanent) permanentRedirect(to)
+    redirect(to)
+  }
+  const other: Lang = lang === 'he' ? 'en' : 'he'
+  const altHref = (await altPathOf(route, lang)) ?? href('home', other)
+  const base = [organizationLd(lang), websiteLd(lang)]
+
+  if (route.kind === 'page') {
+    const Page = PAGE_MODULES[route.key].default
+    const meta = PAGE_MODULES[route.key].meta[lang]
+    const ld =
+      route.key === 'home'
+        ? [...base, personLd(lang)]
+        : [
+            ...base,
+            breadcrumbLd([
+              { name: t('home', lang), path: href('home', lang) },
+              { name: meta.title, path: route.path },
+            ]),
+            ...(route.key === 'ourDror' ? [personLd(lang)] : []),
+          ]
+    return (
+      <SiteShell lang={lang} current={route.path} altHref={altHref}>
+        <JsonLd items={ld} />
+        <Page lang={lang} />
+      </SiteShell>
+    )
+  }
+
+  const isNews = route.kind === 'news'
+  const listKey: PageKey = isNews ? 'news' : 'stories'
+  const listTitle = PAGE_MODULES[listKey].meta[lang].title
+  const item = route.item
+  const byline = !isNews ? [route.item.name, route.item.role].filter(Boolean).join(', ') : undefined
+  return (
+    <SiteShell lang={lang} current={href(listKey, lang)} altHref={altHref}>
+      <JsonLd
+        items={[
+          ...base,
+          articleLd({
+            type: isNews ? 'NewsArticle' : 'Article',
+            lang,
+            path: route.path,
+            title: item.title,
+            description: isNews ? route.item.excerpt : route.item.quote,
+            datePublished: item.date,
+            dateModified: item.updatedAt,
+            image: isNews ? route.item.image?.url : null,
+            author: !isNews ? route.item.name || null : null,
+          }),
+          breadcrumbLd([
+            { name: t('home', lang), path: href('home', lang) },
+            { name: listTitle, path: href(listKey, lang) },
+            { name: item.title, path: route.path },
+          ]),
+        ]}
+      />
+      <Article
+        lang={lang}
+        kind={isNews ? 'news' : 'story'}
+        title={item.title}
+        date={item.date}
+        image={isNews ? route.item.image : null}
+        byline={byline}
+        content={item.content}
+        contentLang={route.item.contentLang}
+        back={{ href: href(listKey, lang), label: t(isNews ? 'backToNews' : 'backToStories', lang) }}
+      />
+    </SiteShell>
+  )
+}
+
+/** Every public path of a language as route segments, for static generation at build time. */
+export async function staticSegments(lang: Lang): Promise<{ path: string[] }[]> {
+  const { getNews, getStories } = await import('./data')
+  const strip = (p: string) => p.split('/').filter(Boolean).slice(lang === 'en' ? 1 : 0)
+  const pages = (Object.keys(PAGES) as PageKey[]).map((k) => PAGES[k][lang])
+  const [news, stories] = await Promise.all([getNews(lang), getStories(lang)])
+  return [...pages, ...news.map((n) => n.path), ...stories.map((s) => s.path)].map((p) => ({ path: strip(p) }))
+}

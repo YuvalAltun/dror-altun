@@ -1,17 +1,18 @@
-import React from 'react'
+import type { Viewport } from 'next'
+import type React from 'react'
 
-import { InjectCode } from '../../components/RunScript'
-import { getSiteSettings } from '../../lib/content'
-import '../site.css'
+import { ThirdParty } from '../../site/components/ThirdParty'
+import { fontVariables } from '../../site/fonts'
+import '../../site/styles/site.css'
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getSiteSettings()
+export const viewport: Viewport = { themeColor: '#1f3a26' }
+
+export default function EnglishLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" dir="ltr">
+    <html lang="en" dir="ltr" className={fontVariables}>
       <body>
-        <InjectCode html={settings.headCode} target="head" />
-        <InjectCode html={settings.bodyCode} target="body" />
         {children}
+        <ThirdParty lang="en" />
       </body>
     </html>
   )

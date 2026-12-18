@@ -1,18 +1,18 @@
 import type { Metadata } from 'next'
 
-import { SiteRoute, siteMetadata, toPath } from '../../../components/SiteRoute'
+import { SiteRoute, routeMetadata, staticSegments } from '../../../site/router'
 
 type Props = { params: Promise<{ path?: string[] }> }
 
+// Pages are rendered at build time and re-rendered when content changes in the admin
+// (see src/lib/revalidate.ts); the hourly revalidation is only a safety net.
 export const revalidate = 3600
-export const generateStaticParams = async () => []
+export const generateStaticParams = () => staticSegments('he')
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { path } = await params
-  return siteMetadata(toPath('', path))
+  return routeMetadata('he', (await params).path)
 }
 
 export default async function Page({ params }: Props) {
-  const { path } = await params
-  return <SiteRoute path={toPath('', path)} lang="he" />
+  return <SiteRoute lang="he" segments={(await params).path} />
 }

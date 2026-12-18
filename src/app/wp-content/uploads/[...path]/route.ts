@@ -5,7 +5,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { safeDecode } from '../../../../fields/shared'
-import { getClient } from '../../../../lib/content'
+import { getClient } from '../../../../site/data'
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params
