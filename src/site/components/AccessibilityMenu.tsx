@@ -90,7 +90,7 @@ const T = {
 } as const
 
 const Person = () => (
-  <svg width={26} height={26} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable={false}>
+  <svg width={22} height={22} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable={false}>
     <circle cx="12" cy="4.2" r="2.2" />
     <path d="M20.2 7.3c-2.7.7-5.4 1.1-8.2 1.1S6.5 8 3.8 7.3a1 1 0 0 0-.5 1.9c1.9.5 3.8.9 5.7 1.1v3.6l-2 6.3a1.1 1.1 0 0 0 2.1.7l1.9-5.7h2l1.9 5.7a1.1 1.1 0 0 0 2.1-.7l-2-6.3v-3.6c1.9-.2 3.8-.6 5.7-1.1a1 1 0 0 0-.5-1.9z" />
   </svg>
