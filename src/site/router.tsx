@@ -3,7 +3,9 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { cache } from 'react'
 
 import { safeDecode, type Lang } from '../fields/shared'
-import { Article } from './components/Article'
+import { NEWS_CATEGORIES } from './categories'
+import { Article, type MoreItem } from './components/Article'
+import { SupportBand } from './components/SupportBand'
 import { SiteShell } from './components/SiteShell'
 import {
   findEnglishStoryPath,
@@ -14,7 +16,7 @@ import {
   type NewsArticle,
   type StoryArticle,
 } from './data'
-import { PAGES, href, t, type PageKey } from './i18n'
+import { PAGES, formatDate, href, t, type PageKey } from './i18n'
 import { PAGE_MODULES } from './pages'
 import { JsonLd, articleLd, breadcrumbLd, buildMetadata, organizationLd, personLd, websiteLd } from './seo'
 import { encodePath } from './urls'
@@ -156,6 +158,22 @@ export async function SiteRoute({ lang, segments }: { lang: Lang; segments: stri
   const listTitle = PAGE_MODULES[listKey].meta[lang].title
   const item = route.item
   const byline = !isNews ? [route.item.name, route.item.role].filter(Boolean).join(', ') : undefined
+  const { getNews, getStories } = await import('./data')
+  const labels = Object.fromEntries(NEWS_CATEGORIES.map((c) => [c.value, c[lang]]))
+  let moreItems: MoreItem[]
+  if (isNews) {
+    moreItems = (await getNews(lang))
+      .filter((n) => n.id !== item.id)
+      .slice(0, 3)
+      .map((n) => ({ href: n.path, title: n.title, meta: `${formatDate(n.date, lang)} · ${labels[n.category] ?? ''}`, text: n.excerpt }))
+  } else {
+    // Same circle first (family / unit / friends), then the others
+    const others = (await getStories(lang)).filter((s) => s.id !== item.id)
+    const same = others.filter((s) => s.category && s.category === route.item.category)
+    moreItems = [...same, ...others.filter((s) => !same.includes(s))]
+      .slice(0, 3)
+      .map((s) => ({ href: s.path, title: s.name || s.title, meta: s.role, text: s.quote || s.excerpt }))
+  }
   return (
     <SiteShell lang={lang} current={href(listKey, lang)} altHref={altHref}>
       <JsonLd
@@ -189,7 +207,16 @@ export async function SiteRoute({ lang, segments }: { lang: Lang; segments: stri
         content={item.content}
         contentLang={route.item.contentLang}
         back={{ href: href(listKey, lang), label: t(isNews ? 'backToNews' : 'backToStories', lang) }}
-      />
+        path={route.path}
+        quote={!isNews ? route.item.quote : undefined}
+        more={{
+          heading: lang === 'he' ? (isNews ? 'עדכונים נוספים' : 'סיפורים נוספים') : isNews ? 'More updates' : 'More stories',
+          items: moreItems,
+          all: { href: href(listKey, lang), label: lang === 'he' ? (isNews ? 'לכל העדכונים' : 'לכל הסיפורים') : isNews ? 'All updates' : 'All stories' },
+        }}
+      >
+        <SupportBand lang={lang} />
+      </Article>
     </SiteShell>
   )
 }
