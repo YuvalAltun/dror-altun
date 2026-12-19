@@ -10,6 +10,7 @@ import { SiteShell } from './components/SiteShell'
 import {
   findEnglishStoryPath,
   findRedirect,
+  getFundraising,
   getNewsArticle,
   getStory,
   getTranslationPath,
@@ -18,7 +19,8 @@ import {
 } from './data'
 import { PAGES, formatDate, href, t, type PageKey } from './i18n'
 import { PAGE_MODULES } from './pages'
-import { JsonLd, articleLd, breadcrumbLd, buildMetadata, organizationLd, personLd, websiteLd } from './seo'
+import { getFaq } from './faq'
+import { JsonLd, articleLd, breadcrumbLd, buildMetadata, faqLd, organizationLd, personLd, placeLd, websiteLd } from './seo'
 import { encodePath } from './urls'
 
 /*
@@ -96,12 +98,22 @@ export async function routeMetadata(lang: Lang, segments: string[] | undefined):
     route.kind === 'news'
       ? route.item.excerpt || item.title
       : route.item.quote || route.item.excerpt || item.title
+  // Stories: say who is speaking and about whom ("Netanel, fellow platoon commander – about Dror Altun"),
+  // and give search snippets the quote plus the opening lines.
+  let title = item.title
+  let desc = description
+  if (route.kind === 'story') {
+    const { name, role, quote, excerpt } = route.item
+    const who = role && !title.includes(role) ? `${name && !title.includes(name) ? `${title} – ${name}` : title}, ${role}` : title
+    title = /דרור|Dror/.test(who) ? who : `${who} – ${lang === 'he' ? 'על דרור אלטון ז״ל' : 'about Dror Altun'}`
+    if (quote && excerpt) desc = `“${quote}” ${excerpt}`.slice(0, 300)
+  }
   return buildMetadata({
     lang,
     path: route.path,
     altPath,
-    title: item.title,
-    description,
+    title,
+    description: desc,
     image: route.kind === 'news' ? route.item.image : null,
     type: 'article',
     publishedTime: item.date,
@@ -134,6 +146,8 @@ export async function SiteRoute({ lang, segments }: { lang: Lang; segments: stri
               { name: meta.title, path: route.path },
             ]),
             ...(route.key === 'ourDror' ? [personLd(lang)] : []),
+            ...(route.key === 'memorialSite' ? [placeLd(lang)] : []),
+            ...(route.key === 'memorialSite' || route.key === 'donate' ? [faqLd(getFaq(lang, await getFundraising()))] : []),
           ]
     if (PAGE_MODULES[route.key].bare) {
       return (

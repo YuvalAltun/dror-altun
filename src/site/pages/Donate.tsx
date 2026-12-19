@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { Faq } from '../components/Faq'
 import Link from 'next/link'
 import type React from 'react'
 
@@ -336,6 +337,8 @@ export default async function Donate({ lang }: { lang: Lang }) {
           </p>
         </div>
       </section>
+
+      <Faq lang={lang} />
 
       <section id="thanks" className={styles.end}>
         <div className={styles.wrap}>

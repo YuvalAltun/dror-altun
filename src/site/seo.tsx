@@ -164,6 +164,33 @@ export function articleLd(a: {
   }
 }
 
+export function faqLd(items: { q: string; a: string }[]) {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: items.map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
+  }
+}
+
+/** Ma'alot Dror, the memorial site being built in Tzurit. */
+export function placeLd(lang: Lang) {
+  return {
+    '@type': ['LandmarksOrHistoricalBuildings', 'TouristAttraction'],
+    '@id': `${SITE_URL}/#maalot-dror`,
+    name: lang === 'he' ? 'מעלות דרור' : 'Ma’alot Dror',
+    alternateName: lang === 'he' ? 'Ma’alot Dror' : 'מעלות דרור',
+    description:
+      lang === 'he'
+        ? 'אתר הנצחה, חינוך וקהילה לזכרו של רס״מ דרור אלטון ז״ל, על שלוחה סלעית בצורית שבגליל המערבי.'
+        : 'A memorial, education and community site in memory of SFC Dror Altun, on a rocky ridge in Tzurit, Western Galilee.',
+    url: absoluteUrl(PAGES.memorialSite[lang]),
+    image: absoluteUrl('/images/2025/06/theme-picture-2174.jpg'),
+    geo: { '@type': 'GeoCoordinates', latitude: 32.9007461, longitude: 35.2549388 },
+    address: { '@type': 'PostalAddress', addressLocality: lang === 'he' ? 'צורית' : 'Tzurit', addressRegion: lang === 'he' ? 'הגליל המערבי' : 'Western Galilee', addressCountry: 'IL' },
+    founder: { '@id': ORG_ID },
+    about: { '@id': PERSON_ID },
+  }
+}
+
 /** Renders one JSON-LD graph. Pass any of the builders above. */
 export function JsonLd({ items }: { items: object[] }) {
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': items }).replace(/</g, '\\u003c')

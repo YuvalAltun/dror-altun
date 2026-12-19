@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { Faq } from '../components/Faq'
 import type React from 'react'
 
 import type { Lang } from '../../fields/shared'
@@ -321,6 +322,8 @@ export default async function MemorialSite({ lang }: { lang: Lang }) {
       </section>
 
       {/* Directions */}
+      <Faq lang={lang} />
+
       <section id="directions" className={styles.directions}>
         <div className={`container ${styles.dirInner}`}>
           <div>

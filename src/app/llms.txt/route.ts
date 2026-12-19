@@ -1,4 +1,5 @@
-import { getNews, getStories } from '../../site/data'
+import { getFundraising, getNews, getStories } from '../../site/data'
+import { getFaq } from '../../site/faq'
 import { PAGES } from '../../site/i18n'
 import { PAGE_MODULES } from '../../site/pages'
 import { absoluteUrl } from '../../site/urls'
@@ -10,7 +11,8 @@ export const revalidate = 3600
  * (https://llmstxt.org): what the site is about and where the key content lives.
  */
 export async function GET() {
-  const [news, stories] = await Promise.all([getNews('en', 20), getStories('en')])
+  const [news, stories, fund] = await Promise.all([getNews('en', 20), getStories('en'), getFundraising()])
+  const faq = getFaq('en', fund)
   const page = (k: keyof typeof PAGES) =>
     `- [${PAGE_MODULES[k].meta.en.title}](${absoluteUrl(PAGES[k].en)}) (Hebrew: ${absoluteUrl(PAGES[k].he)}): ${PAGE_MODULES[k].meta.en.description}`
   const body = `# BeDarki – in memory of Dror Altun
@@ -18,6 +20,9 @@ export async function GET() {
 > Memorial website of SFC (Rasam) Dror Altun (דרור אלטון), 1994–2023, a fighter in the Yamam – the Israel Police national counter-terrorism unit – from Tzurit in the Galilee. On October 7, 2023 he was among the first to the fight, neutralised an explosive device with his bare hands to protect his teammates, and fell at Sha'ar HaNegev junction. He left behind his wife Clil, his young son Erez, his parents Avi and Ruti, siblings, family and friends. The BeDarki Foundation (עמותת "בדרכי") is building Ma'alot Dror (מעלות דרור), a memorial, education and community site on a rocky ridge in Tzurit.
 
 The site is in Hebrew (primary) and English. Donations: ${absoluteUrl(PAGES.donate.en)}
+
+## Questions and answers
+${faq.map((f) => `### ${f.q}\n${f.a}`).join('\n\n')}
 
 ## Main pages
 ${(['home', 'ourDror', 'memorialSite', 'stories', 'news', 'foundation', 'donorPortfolio', 'donate'] as const).map(page).join('\n')}
