@@ -41,12 +41,6 @@ const T = {
   },
 } as const
 
-/** "Oct 27, 2026" in English, "27.10.2026" in Hebrew (as on the original featured block). */
-const featuredDate = (date: string, lang: Lang) =>
-  lang === 'en'
-    ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date))
-    : formatDate(date, lang)
-
 export default async function News({ lang }: { lang: Lang }) {
   const tx = T[lang]
   const news = await getNews(lang)
@@ -87,12 +81,23 @@ export default async function News({ lang }: { lang: Lang }) {
             ) : null}
             <div className={styles.featuredBody}>
               <p className={styles.kicker}>
-                {tx.latest}, <time dateTime={featured.date}>{featuredDate(featured.date, lang)}</time>
+                {tx.latest}, <time dateTime={featured.date}>{formatDate(featured.date, lang)}</time>
               </p>
               <h2 id="latest-title" className={styles.featuredTitle}>
                 {featured.title}
               </h2>
-              {featured.excerpt ? <p className={styles.featuredExcerpt}>{featured.excerpt}</p> : null}
+              {featured.highlights.length ? (
+                <dl className={styles.highlights}>
+                  {featured.highlights.map((h) => (
+                    <div key={h.label}>
+                      <dt>{h.label}</dt>
+                      <dd>{h.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : featured.excerpt ? (
+                <p className={styles.featuredExcerpt}>{featured.excerpt}</p>
+              ) : null}
               <Link className="btn btn-gold" href={encodePath(featured.path)}>
                 {tx.featuredCta}
               </Link>

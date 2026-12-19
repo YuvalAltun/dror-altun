@@ -80,6 +80,16 @@ export const Posts: CollectionConfig = {
     content,
     publishedAtField,
     {
+      name: 'eventDate',
+      label: { he: 'תאריך האירוע (אם שונה מתאריך הפרסום)', en: 'Event date (if different from the publish date)' },
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'd.M.yyyy' },
+        description: { he: 'זה התאריך שיוצג באתר.', en: 'This is the date shown on the site.' },
+      },
+    },
+    {
       name: 'category',
       label: { he: 'נושא', en: 'Topic' },
       type: 'select',
@@ -102,6 +112,24 @@ export const Posts: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       admin: { position: 'sidebar' },
+    },
+    {
+      name: 'highlights',
+      label: { he: 'נקודות עיקריות', en: 'Key points' },
+      labels: { singular: { he: 'נקודה', en: 'Point' }, plural: { he: 'נקודות', en: 'Points' } },
+      type: 'array',
+      localized: true,
+      admin: {
+        condition: (data) => Boolean(data?.pinned),
+        description: {
+          he: 'מוצגות בתיבת העדכון המרכזי בעמוד "מה חדש" (למשל: "גיוס" – "קמפיין אוקטובר גייס…").',
+          en: 'Shown in the highlighted box on “What’s new”.',
+        },
+      },
+      fields: [
+        { name: 'label', label: { he: 'כותרת קצרה', en: 'Short label' }, type: 'text', required: true },
+        { name: 'text', label: { he: 'טקסט', en: 'Text' }, type: 'textarea', required: true },
+      ],
     },
     slugField,
     wpIdField,

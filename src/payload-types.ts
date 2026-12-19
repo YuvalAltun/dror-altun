@@ -164,12 +164,26 @@ export interface Post {
     [k: string]: unknown;
   } | null;
   publishedAt: string;
+  /**
+   * This is the date shown on the site.
+   */
+  eventDate?: string | null;
   category: 'site' | 'memory' | 'media' | 'foundation';
   /**
    * Shown on the news card.
    */
   image?: (number | null) | Media;
   pinned?: boolean | null;
+  /**
+   * Shown in the highlighted box on “What’s new”.
+   */
+  highlights?:
+    | {
+        label: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Generated from the title. You can change it.
    */
@@ -415,9 +429,17 @@ export interface PostsSelect<T extends boolean = true> {
   excerpt?: T;
   content?: T;
   publishedAt?: T;
+  eventDate?: T;
   category?: T;
   image?: T;
   pinned?: T;
+  highlights?:
+    | T
+    | {
+        label?: T;
+        text?: T;
+        id?: T;
+      };
   slug?: T;
   wpId?: T;
   updatedAt?: T;

@@ -83,9 +83,11 @@ export const NAV: { key: PageKey; label: Record<Lang, string>; hash?: string }[]
 
 export const dir = (lang: Lang) => (lang === 'he' ? 'rtl' : 'ltr')
 
-/** Format a date the way the site shows it: 26.10.2026 */
+/** Format a date the way the site shows it: 26.10.2026 (he) / Oct 26, 2026 (en) */
 export function formatDate(date: string | Date, lang: Lang): string {
   const d = new Date(date)
+  if (lang === 'en')
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', month: 'short', day: 'numeric', year: 'numeric' }).format(d)
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Jerusalem',
     day: 'numeric',
@@ -93,7 +95,6 @@ export function formatDate(date: string | Date, lang: Lang): string {
     year: 'numeric',
   }).formatToParts(d)
   const get = (t: string) => parts.find((p) => p.type === t)?.value
-  void lang
   return `${Number(get('day'))}.${Number(get('month'))}.${get('year')}`
 }
 

@@ -123,3 +123,29 @@
     padding: 48px 20px;
   }
 }
+
+.highlights {
+  margin: 0 0 24px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(238, 241, 234, 0.18);
+}
+.highlights > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(238, 241, 234, 0.12);
+}
+.highlights dt {
+  font-weight: 700;
+  color: var(--gold);
+}
+.highlights dd {
+  margin: 0;
+  line-height: 1.6;
+}
+@media (max-width: 640px) {
+  .highlights > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

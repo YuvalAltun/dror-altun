@@ -31,11 +31,46 @@ const EN_POST_OF: Record<number, number> = { 898: 907 }
 const PINNED_POST = 1380 // the "latest summary" highlighted on What's new
 const EN_TITLE_OVERRIDES: Record<number, string> = { 1380: 'Highlights, August to October 2026' }
 /** The pinned summary had hand-written highlights on the What's new page instead of a summary. */
-const SUMMARY_OVERRIDES: Record<number, { he: string; en: string; image: string }> = {
+/** Updates that were listed under the date of the event, not the day they were published (by slug prefix). */
+const EVENT_DATES: [string, string][] = [
+  ['9-8-2026-ציון-יום-ההולדת', '2026-08-09'],
+  ['מרתון-ירושלים-17-4-2026', '2026-04-17'],
+  ['הכשרת-שביל-מעלות-דרור', '2026-04-17'],
+  ['הזמנה-לגיוס-קהילתי-ב-13-2', '2026-02-13'],
+]
+type Points = { label: string; text: string }[]
+/** Full quotes shown on the original home page (the stories page had shortened ones). */
+const QUOTE_OVERRIDES: Record<number, { he: string; en: string }> = {
+  296: {
+    he: 'הוא ללא ספק היה הקצין הטוב ביותר שפגשתי, ואחד האנשים הכי טובים שהכרתי בחיי.',
+    en: 'He was without a doubt the best officer I ever met, and one of the best people I have known in my life.',
+  },
+  291: {
+    he: 'בסמל הצוות שלנו יש אייל משולב עם אריה – אתה היית האריה.',
+    en: 'In our team’s emblem there’s a deer combined with a lion – you were the lion.',
+  },
+}
+const SUMMARY_OVERRIDES: Record<number, { he: string; en: string; image: string; points: { he: Points; en: Points } }> = {
   1380: {
     he: 'הקבלן החל בעבודות התשתית, צורית תשתתף בתחזוקת האתר, קמפיין אוקטובר גייס כ־20,000 ₪ – ולהשלמת האתר חסרים עדיין כמיליון ₪.',
     en: 'Infrastructure works have begun, Tzurit will share in maintaining the site, and an October campaign raised about ₪20,000 – about ₪1 million is still needed to complete the site.',
     image: '2026/10/WhatsApp-Image-2026-10-26-at-22.54.01.jpeg',
+    points: {
+      he: [
+        { label: 'ציון דרך', text: 'הקבלן החל באמצע אוקטובר בעבודות התשתית. הוזמן חיבור חשמל, הותקנו מונה וקו מים. עלות התשתיות מוערכת בכ־400,000 ₪.' },
+        { label: 'צורית', text: 'אסיפת היישוב אישרה ברוב גדול שצורית תשתתף בתחזוקה השוטפת של האתר.' },
+        { label: 'גיוס', text: 'מכירות צעצועים, עציצים וספרים; קמפיין באוקטובר גייס כ־20,000 ₪; התקבלו תרומות משמעותיות מחו״ל. להשלמת האתר חסרים עדיין כמיליון ₪.' },
+        { label: 'מנהלה', text: 'בקשה לסעיף 46 (זיכוי מס לתורמים) הוגשה במאי לרשות המסים.' },
+        { label: 'בקרוב', text: '400 מארזי יין לחנוכה, וספסלי ״מה נשמע״ שייבנו מצמיגים, בטון ופסיפס.' },
+      ],
+      en: [
+        { label: 'Milestone', text: 'The contractor began infrastructure works in mid-October. Electricity was ordered, a meter and water line installed. Infrastructure is estimated at about ₪400,000.' },
+        { label: 'Tzurit', text: 'The community assembly voted by a large majority for Tzurit to share in maintaining the site.' },
+        { label: 'Fundraising', text: 'Toy, plant and book sales; an October campaign raised about ₪20,000; significant donations came from abroad. About ₪1 million is still needed to complete the site.' },
+        { label: 'Admin', text: 'A Section 46 application (tax credit for donors) was submitted to the Tax Authority in May.' },
+        { label: 'Coming up', text: '400 wine gift packs for Hanukkah, and “How are you?” benches built from tires, concrete and mosaic.' },
+      ],
+    },
   },
 }
 
@@ -205,6 +240,7 @@ async function importNews(payload: Payload, maps: MediaMaps, missing: Set<string
     const override = SUMMARY_OVERRIDES[p.id]
     const image = (p.featured_media && maps.byWpId.get(p.featured_media)) || firstImage || (override && findMedia(maps, override.image))
     const slug = decode(p.slug)
+    const eventDate = EVENT_DATES.find(([prefix]) => slug.startsWith(prefix))?.[1]
     const enMeta = en[p.id]
     const enPost = EN_POST_OF[p.id] ? byId.get(EN_POST_OF[p.id]) : undefined
     const enTitle = enMeta?.[1] ?? EN_TITLE_OVERRIDES[p.id] ?? (enPost ? text(enPost.title.rendered) : undefined)
@@ -221,11 +257,14 @@ async function importNews(payload: Payload, maps: MediaMaps, missing: Set<string
         category: meta?.[0] ?? 'foundation',
         image: image ?? null,
         pinned: p.id === PINNED_POST,
+        eventDate: eventDate ? `${eventDate}T10:00:00.000Z` : null,
+        highlights: override?.points.he ?? [],
       },
       enTitle
         ? {
             title: enTitle,
             excerpt: enMeta?.[2] ?? override?.en ?? '',
+            highlights: override?.points.en ?? [],
             slug: enPost ? decode(enPost.slug) : undefined,
             content: enPost ? toLexical(enPost.content.rendered, maps, missing).content : null,
           }
@@ -279,7 +318,7 @@ async function importStories(payload: Payload, maps: MediaMaps, missing: Set<str
         title,
         name: card?.he.name ?? defaultName,
         role: card?.he.role ?? defaultRole ?? '',
-        quote: card?.he.quote ?? '',
+        quote: QUOTE_OVERRIDES[s.id]?.he ?? card?.he.quote ?? '',
         content: toLexical(s.content.rendered, maps, missing).content,
         slug,
         publishedAt: new Date(s.date_gmt + 'Z').toISOString(),
@@ -291,7 +330,7 @@ async function importStories(payload: Payload, maps: MediaMaps, missing: Set<str
             title: enStory ? text(enStory.title.rendered) : card!.en!.name,
             name: card?.en?.name ?? (enStory ? text(enStory.title.rendered).split(/\s+[–-]\s+/)[0] : ''),
             role: card?.en?.role ?? '',
-            quote: card?.en?.quote ?? '',
+            quote: QUOTE_OVERRIDES[s.id]?.en ?? card?.en?.quote ?? '',
             slug: enStory ? decode(enStory.slug) : undefined,
             content: enStory ? toLexical(enStory.content.rendered, maps, missing).content : null,
           }

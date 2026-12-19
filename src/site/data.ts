@@ -27,6 +27,7 @@ export type NewsItem = {
   path: string
   image: Img | null
   pinned: boolean
+  highlights: { label: string; text: string }[]
 }
 
 export type StoryItem = {
@@ -65,10 +66,11 @@ const toNews = (p: Post, lang: Lang): NewsItem => ({
   title: p.title ?? '',
   excerpt: p.excerpt ?? '',
   category: p.category,
-  date: p.publishedAt,
+  date: p.eventDate || p.publishedAt,
   path: newsPath(lang, p.slug ?? String(p.id), p.publishedAt),
   image: toImg(p.image),
   pinned: Boolean(p.pinned),
+  highlights: (p.highlights ?? []).map((h) => ({ label: h.label, text: h.text })),
 })
 
 /** Plain text of a rich-text field, cut at a word boundary. */

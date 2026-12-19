@@ -6,6 +6,8 @@ import { encodePath } from '../urls'
 import styles from './Footer.module.css'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from './Icons'
 
+const IZKOR_EN = 'https://www.izkor.gov.il/en/fallen/Dror%20Altun/en_601b722d0c433b3020960045aca0c28e'
+
 export function Footer({ lang, altHref }: { lang: Lang; altHref: string }) {
   const other: Lang = lang === 'he' ? 'en' : 'he'
   return (
@@ -16,6 +18,12 @@ export function Footer({ lang, altHref }: { lang: Lang; altHref: string }) {
             <b>{t('orgName', lang)}</b>
             <br />
             {t('address', lang)}
+            <span className={styles.more}>
+              {lang === 'he' ? 'קראו עוד: ' : 'Read more: '}
+              <a href={lang === 'he' ? LINKS.izkor : IZKOR_EN}>{lang === 'he' ? 'יזכור' : 'Yizkor'}</a>
+              {', '}
+              <a href={LINKS.remember}>Remember</a>
+            </span>
           </address>
           <nav className={styles.links} aria-label={lang === 'he' ? 'קישורים' : 'Links'}>
             <Link href={encodePath(href('foundation', lang))}>{lang === 'he' ? 'העמותה' : 'The Foundation'}</Link>
