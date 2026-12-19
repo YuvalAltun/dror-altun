@@ -29,7 +29,7 @@ export async function SupportBand({ lang }: { lang: Lang }) {
   const fund = await getFundraising()
   return (
     <aside className={styles.band} aria-labelledby="support-title">
-      <div className={styles.inner}>
+      <div className={`topo ${styles.inner}`}>
         <div className={styles.copy}>
           <p className={styles.kicker}>{tx.kicker}</p>
           <h2 id="support-title" className={styles.title}>

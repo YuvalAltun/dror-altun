@@ -3,17 +3,17 @@
 }
 .trigger {
   position: fixed;
-  inset-block-start: 100px;
-  inset-inline-start: 0;
+  /* Pinned to the right edge in both languages: opening photos keep their text on the left */
+  top: 100px;
+  right: 0;
   z-index: 60;
   width: 34px;
   height: 46px;
   display: grid;
   place-items: center;
   border: 2px solid #fff;
-  border-inline-start: 0;
-  border-start-end-radius: 10px;
-  border-end-end-radius: 10px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
   background: #13241a;
   color: #fff;
   cursor: pointer;
@@ -30,8 +30,8 @@
 }
 .dot {
   position: absolute;
-  inset-block-start: 5px;
-  inset-inline-end: 5px;
+  top: 5px;
+  left: 5px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -40,8 +40,8 @@
 
 .panel {
   position: fixed;
-  inset-block-start: 76px;
-  inset-inline-start: 44px;
+  top: 76px;
+  right: 44px;
   z-index: 61;
   width: min(340px, calc(100vw - 56px));
   max-height: calc(100dvh - 96px);
@@ -199,7 +199,7 @@
     height: 42px;
   }
   .panel {
-    inset-inline-start: 36px;
+    right: 36px;
     width: min(340px, calc(100vw - 48px));
   }
 }

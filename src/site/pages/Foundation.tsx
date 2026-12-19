@@ -104,7 +104,7 @@ export default function Foundation({ lang }: { lang: Lang }) {
         <div className="container split top">
           <div>
             <p className={styles.kicker}>{tx.kicker}</p>
-            <h1 className={styles.h1}>{t('orgName', lang)}</h1>
+            <h1 className={`blaze ${styles.h1}`}>{t('orgName', lang)}</h1>
             <p className={styles.intro}>{tx.intro}</p>
             <h2 className={styles.h2}>{tx.goalsH2}</h2>
             <ol className={styles.goals}>
@@ -124,7 +124,7 @@ export default function Foundation({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section id="contact" className={styles.contact}>
+      <section id="contact" className={`topo ${styles.contact}`}>
         <div className="container">
           <h2 className={styles.contactH2}>{tx.contactH2}</h2>
           <p className={styles.contactLead}>{tx.contactLead}</p>

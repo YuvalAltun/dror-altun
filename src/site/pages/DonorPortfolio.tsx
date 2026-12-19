@@ -71,7 +71,7 @@ export default function DonorPortfolio({ lang }: { lang: Lang }) {
       <section className={styles.intro} aria-labelledby="dp-title">
         <div className={`container ${styles.introGrid}`}>
           <div className="hero-text">
-            <h1 id="dp-title" className={styles.h1}>
+            <h1 id="dp-title" className={`blaze ${styles.h1}`}>
               {tx.h1}
             </h1>
             <p className={styles.lead}>{tx.lead}</p>

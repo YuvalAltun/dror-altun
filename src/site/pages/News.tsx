@@ -64,7 +64,7 @@ export default async function News({ lang }: { lang: Lang }) {
     <>
       <section className={styles.intro} aria-labelledby="news-title">
         <div className="container">
-          <h1 id="news-title" className={styles.h1}>
+          <h1 id="news-title" className={`blaze ${styles.h1}`}>
             {tx.h1}
           </h1>
           <p className={styles.lead}>{tx.lead}</p>

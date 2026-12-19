@@ -78,7 +78,7 @@ export default async function Stories({ lang }: { lang: Lang }) {
       <section className={styles.intro} aria-labelledby="stories-title">
         <div className={`container ${styles.introInner}`}>
           <div className={styles.introText}>
-            <h1 id="stories-title" className={styles.h1}>
+            <h1 id="stories-title" className={`blaze ${styles.h1}`}>
               {tx.h1}
             </h1>
             <p className={styles.lead}>{tx.lead}</p>
@@ -98,7 +98,7 @@ export default async function Stories({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section id="share" className={styles.share} aria-labelledby="share-title">
+      <section id="share" className={`topo ${styles.share}`} aria-labelledby="share-title">
         <div className={styles.shareInner}>
           <h2 id="share-title" className={styles.shareTitle}>
             {tx.shareH2}

@@ -13,7 +13,11 @@
   --line: #dfe3d6;
   --gold: #f0b43c;
   --gold-hover: #f6c257;
-  --radius: 12px;
+  --radius: 16px;
+  --radius-lg: 28px;
+  --header-h: 76px;
+  --night: #0b160f;
+  --stone: #e2e7dc;
   --shadow: 0 1px 2px rgba(19, 36, 26, 0.04), 0 10px 30px rgba(19, 36, 26, 0.07);
   --shadow-lift: 0 2px 4px rgba(19, 36, 26, 0.05), 0 18px 44px rgba(19, 36, 26, 0.13);
   --container: 1240px;
@@ -34,7 +38,7 @@ body {
   margin: 0;
 }
 html {
-  scroll-padding-top: 96px;
+  scroll-padding-top: calc(var(--header-h) + 20px);
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -161,15 +165,35 @@ html:has(dialog[open]) {
   font-size: clamp(30px, 3.6vw, 44px);
   line-height: 1.1;
 }
-/* A short gold rule above section headings */
-.h2::before {
+/* A trail blaze above section headings: the white–colour–white mark painted on rocks
+   along Israel's hiking trails. The site is a walk along Dror's path ("BeDarki"). */
+.h2::before,
+.blaze::before {
   content: '';
   display: block;
-  width: 44px;
-  height: 3px;
-  margin-bottom: 16px;
+  width: 34px;
+  height: 21px;
+  margin-bottom: 18px;
   border-radius: 3px;
-  background: var(--gold);
+  background: linear-gradient(#fff 0 33.3%, var(--gold) 33.3% 66.6%, #fff 66.6%);
+  box-shadow: 0 0 0 1px rgba(19, 36, 26, 0.1), 0 2px 6px rgba(19, 36, 26, 0.12);
+  transform: rotate(-3deg);
+}
+
+/* Contour lines of the ridge, drawn faintly over dark surfaces */
+.topo {
+  position: relative;
+  isolation: isolate;
+}
+.topo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: url('/contours.svg') center / cover no-repeat;
+  opacity: 0.07;
+  pointer-events: none;
 }
 
 /* Handwritten accent font */
@@ -195,7 +219,8 @@ html:has(dialog[open]) {
   border-radius: 999px;
   font-weight: 800;
   text-decoration: none;
-  padding: 12px 24px;
+  padding: 13px 26px;
+  font-family: inherit;
   font-size: 17px;
   line-height: 1.2;
   border: 2px solid transparent;
@@ -204,7 +229,7 @@ html:has(dialog[open]) {
 .btn-gold {
   background: var(--gold);
   color: var(--ink);
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 18px rgba(240, 180, 60, 0.28);
 }
 .btn-gold:hover {
   background: var(--gold-hover);
@@ -264,7 +289,7 @@ html:has(dialog[open]) {
 @keyframes up {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;

@@ -182,7 +182,7 @@ export default async function MemorialSite({ lang }: { lang: Lang }) {
   return (
     <>
       {/* Hero */}
-      <section className={styles.hero} aria-labelledby="ms-title">
+      <section className={styles.hero} aria-labelledby="ms-title" data-hero>
         <Image className="hero-bg" src={HERO} alt={tx.heroAlt} fill priority sizes="100vw" />
         <div className={styles.heroShade} aria-hidden />
         <div className={styles.heroInner}>
@@ -257,7 +257,7 @@ export default async function MemorialSite({ lang }: { lang: Lang }) {
 
       {/* Progress */}
       <section id="updates" className={styles.padBottom}>
-        <div className={`container ${styles.panel}`}>
+        <div className={`container topo ${styles.panel}`}>
           <div className="split">
             <div>
               <h2 className={`h2 ${styles.light}`}>{tx.updatesH2}</h2>

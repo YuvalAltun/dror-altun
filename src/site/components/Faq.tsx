@@ -8,7 +8,7 @@ import { ChevronDownIcon } from './Icons'
 export async function Faq({ lang, dark }: { lang: Lang; dark?: boolean }) {
   const items = getFaq(lang, await getFundraising())
   return (
-    <section id="faq" className={`${styles.faq}${dark ? ` ${styles.dark}` : ''}`} aria-labelledby="faq-title">
+    <section id="faq" className={`${styles.faq}${dark ? ` topo ${styles.dark}` : ''}`} aria-labelledby="faq-title">
       <div className={styles.inner}>
         <h2 id="faq-title" className={styles.title}>
           {lang === 'he' ? 'שאלות ותשובות' : 'Questions and answers'}

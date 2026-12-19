@@ -710,7 +710,7 @@ export default async function OurDror({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <section className={styles.hero}>
+      <section className={`topo ${styles.hero}`} data-hero>
         <div className={`${styles.ch} ${styles.heroGrid}`}>
           <div className={`hero-text ${styles.heroText}`}>
             <p className={styles.dates}>{L.dates}</p>
@@ -854,7 +854,7 @@ export default async function OurDror({ lang }: { lang: Lang }) {
       </section>
 
       <section id="oct7" className={styles.oct7}>
-        <div className={styles.oct7Card}>
+        <div className={`topo ${styles.oct7Card}`}>
           <h2 className={styles.h2}>{L.nav.oct7}</h2>
           <div className={styles.oct7Text}>
             {L.oct7.paras.map((p, i) => (
@@ -911,7 +911,7 @@ export default async function OurDror({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section id="values" className={styles.values}>
+      <section id="values" className={`topo ${styles.values}`}>
         <div className="container">
           <h2 className={styles.valuesH2}>{L.values.title}</h2>
           <p className={styles.valuesSub}>{L.values.sub}</p>

@@ -13,11 +13,11 @@ export function Footer({ lang, altHref }: { lang: Lang; altHref: string }) {
   const other: Lang = lang === 'he' ? 'en' : 'he'
   return (
     <>
-      <footer className={styles.footer}>
+      <footer className={`topo ${styles.footer}`}>
         <div className={styles.inner}>
           <div className={styles.brand}>
             <Link href={encodePath(href('home', lang))} className={styles.logo} aria-label={t('siteName', lang)}>
-              <Image src={LOGO} alt="" width={132} height={44} />
+              <Image src={LOGO} alt="" width={96} height={96} />
             </Link>
             <p className={styles.memory}>{lang === 'he' ? 'לזכרו של רס״מ דרור אלטון ז״ל' : 'In memory of SFC Dror Altun'}</p>
             <p className={styles.years}>1994–2023</p>

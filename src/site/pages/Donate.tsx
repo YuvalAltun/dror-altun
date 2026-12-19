@@ -258,7 +258,7 @@ export default async function Donate({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section id="october-7" className={`${styles.sec} ${styles.dark}`}>
+      <section id="october-7" className={`topo ${styles.sec} ${styles.dark}`}>
         <div className={`${styles.wrap} ${styles.two}`}>
           <div>
             <p className={styles.date}>{tx.date}</p>
@@ -340,7 +340,7 @@ export default async function Donate({ lang }: { lang: Lang }) {
 
       <Faq lang={lang} />
 
-      <section id="thanks" className={styles.end}>
+      <section id="thanks" className={`topo ${styles.end}`}>
         <div className={styles.wrap}>
           <h2>{tx.endH2}</h2>
           <p>{tx.endP}</p>

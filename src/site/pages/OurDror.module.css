@@ -24,7 +24,7 @@
 .hero {
   background: var(--green);
   color: var(--cream);
-  padding: 72px 24px 0;
+  padding: calc(var(--header-h) + 56px) 24px 0;
   overflow: hidden;
 }
 .heroGrid {
@@ -41,8 +41,9 @@
 .h1 {
   margin: 6px 0 20px;
   font-weight: 900;
-  font-size: clamp(46px, 6vw, 80px);
-  line-height: 1;
+  font-size: clamp(48px, 7vw, 100px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
   color: inherit;
 }
 .heroQuote {
@@ -69,7 +70,7 @@
 
 .chapters {
   position: sticky;
-  top: 79px; /* below the site header */
+  top: var(--header-h); /* below the site header */
   z-index: 15;
   background: #e2e7dc;
   border-bottom: 1px solid #d5dbcb;

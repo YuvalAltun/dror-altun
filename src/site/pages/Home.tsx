@@ -42,6 +42,7 @@ const T = {
     ),
     meet: 'הכירו את דרור',
     scroll: 'גללו למטה',
+    raisedOf: 'מתוך',
 
     ridgeH2: 'מהשלוחה בצורית – אל אתר שיחנך דורות',
     ridgeP: 'אתר שישתלב בשטח הסלעי בלי לפצוע את הנוף: צומת שבילים למטיילים ולרוכבים, מפלסים וחצרות שבכל אחד מהם ערך שהיה קרוב לדרור.',
@@ -147,6 +148,7 @@ const T = {
     ),
     meet: 'Meet Dror',
     scroll: 'Scroll down',
+    raisedOf: 'of',
 
     ridgeH2: 'From a ridge in Tzurit – to a site that will teach generations',
     ridgeP: 'A site that blends into the rocky terrain without harming the landscape: a junction of hiking and cycling trails, with levels and courtyards each dedicated to a value close to Dror’s heart.',
@@ -291,7 +293,7 @@ export default async function Home({ lang }: { lang: Lang }) {
   return (
     <>
       {/* Hero */}
-      <section className={styles.hero}>
+      <section className={styles.hero} data-hero>
         <Image
           className={`hero-bg ${styles.heroBg}`}
           src="/images/2025/03/dror_header.png"
@@ -314,14 +316,24 @@ export default async function Home({ lang }: { lang: Lang }) {
               <a className="btn btn-dark btn-lg" href={LINKS.donateTax[lang]}>
                 {t('donateTax', lang)}
               </a>
-              <Link className={`btn btn-ghost-light btn-lg ${styles.meet}`} href={ourDror}>
+              <Link className={styles.meet} href={ourDror}>
                 {tx.meet}
               </Link>
             </div>
           </div>
         </div>
-        <a href="#next" className={`cue ${styles.cue}`} aria-label={tx.scroll}>
-          <ChevronDownIcon />
+        <a href="#where-we-stand" className={styles.heroFund}>
+          <span className={styles.heroFundText}>
+            {t('raised', lang)} <b>{formatShekels(fund.raised, lang)}</b> {tx.raisedOf} {formatShekels(fund.goal, lang)}
+          </span>
+          <span className={styles.heroFundBar} aria-hidden>
+            <i style={{ inlineSize: `${Math.min(100, fund.percent)}%` }} />
+          </span>
+          <span className={styles.heroFundPct}>{fund.percent}%</span>
+          <span className={styles.heroFundMore}>
+            {tx.standH2}
+            <ChevronDownIcon size={18} />
+          </span>
         </a>
         <svg className={styles.ridge} aria-hidden viewBox="0 0 1440 60" preserveAspectRatio="none" focusable={false}>
           <path d="M0 60V44h140v-8h120v-10h160v8h110v-14h170v10h130v-16h150v12h120v-8h140v10h100v-6h100v38z" />
@@ -331,7 +343,7 @@ export default async function Home({ lang }: { lang: Lang }) {
       {/* From the ridge in Tzurit */}
       <section id="next" className={styles.ridgeSection}>
         <div className="container">
-          <h2 className={styles.h2Big}>{tx.ridgeH2}</h2>
+          <h2 className={`blaze ${styles.h2Big}`}>{tx.ridgeH2}</h2>
           <p className={styles.lead}>{tx.ridgeP}</p>
           <div className={styles.aerial}>
             <Image
@@ -359,7 +371,7 @@ export default async function Home({ lang }: { lang: Lang }) {
 
       {/* Where we stand */}
       <section id="where-we-stand" className={styles.standSection}>
-        <div className={`container ${styles.stand}`}>
+        <div className={`container topo ${styles.stand}`}>
           <div className="split top">
             <div>
               <h2 className={`h2 ${styles.light}`}>{tx.standH2}</h2>
@@ -383,7 +395,7 @@ export default async function Home({ lang }: { lang: Lang }) {
               )}
               <ol className={styles.milestones} aria-label={tx.milestonesLabel}>
                 {tx.milestones.map((m) => (
-                  <li key={m.when}>
+                  <li key={m.when} data-done={m.done ? '' : undefined}>
                     <span className={m.done ? styles.check : styles.todo} aria-hidden>
                       {m.done ? '✓' : ''}
                     </span>
@@ -432,7 +444,7 @@ export default async function Home({ lang }: { lang: Lang }) {
       </section>
 
       {/* The film */}
-      <section id="film" className={styles.filmSection}>
+      <section id="film" className={`topo ${styles.filmSection}`}>
         <div className="container split">
           <div className={styles.video}>
             <iframe
@@ -445,7 +457,7 @@ export default async function Home({ lang }: { lang: Lang }) {
           </div>
           <div>
             <p className={styles.kicker}>{tx.filmLen}</p>
-            <h2 className={styles.h2Big}>{tx.filmH2}</h2>
+            <h2 className={`blaze ${styles.h2Big}`}>{tx.filmH2}</h2>
             <p className={styles.p18}>{tx.filmLead}</p>
             <HandQuote lang={lang} he={tx.filmQuoteHe} tr={tx.filmQuoteTr} big />
             <p className={styles.p18}>{tx.filmP}</p>
@@ -470,7 +482,7 @@ export default async function Home({ lang }: { lang: Lang }) {
       <section id="about" className={styles.lifeSection}>
         <div className="container split">
           <div>
-            <h2 className={styles.h2Big}>{tx.lifeH2}</h2>
+            <h2 className={`blaze ${styles.h2Big}`}>{tx.lifeH2}</h2>
             <p className={styles.p18}>{tx.lifeP1}</p>
             <HandQuote lang={lang} he={tx.lifeQuoteHe} tr={tx.lifeQuoteTr} />
             <p className={styles.p18}>{tx.lifeP2}</p>
@@ -525,9 +537,9 @@ export default async function Home({ lang }: { lang: Lang }) {
         <section id="stories" className={styles.storiesSection}>
           <div className="container">
             <h2 className={`h2 ${styles.mb30}`}>{tx.storiesH2}</h2>
-            <div className="three">
+            <div className={styles.storyGrid}>
               {stories.map((s) => (
-                <Link key={s.id} href={encodePath(s.path)} className={`lift ${styles.storyCard}`}>
+                <Link key={s.id} href={encodePath(s.path)} className={styles.storyCard}>
                   <figure>
                     <blockquote>{quoted(s.quote, lang)}</blockquote>
                     <figcaption>
@@ -608,7 +620,7 @@ export default async function Home({ lang }: { lang: Lang }) {
 
       {/* Dror's playlist */}
       <section id="playlist" className={styles.padSection}>
-        <div className={`container ${styles.playlist}`}>
+        <div className={`container topo ${styles.playlist}`}>
           <div className={styles.playlistText}>
             <p className={styles.goldKicker}>{tx.playlistKicker}</p>
             <h2 className={`h2 ${styles.light} ${styles.playlistH2}`}>{tx.playlistH2}</h2>
@@ -630,7 +642,7 @@ export default async function Home({ lang }: { lang: Lang }) {
       </section>
 
       {/* Let's stay in touch */}
-      <section id="contact" className={styles.contactSection}>
+      <section id="contact" className={`topo ${styles.contactSection}`}>
         <div className="container">
           <h2 className={`h2 ${styles.light} ${styles.mb8}`}>{tx.contactH2}</h2>
           <p className={styles.contactP}>{tx.contactP}</p>

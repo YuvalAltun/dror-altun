@@ -4,9 +4,11 @@
 /* ---------- Shared bits ---------- */
 
 .h2Big {
-  margin: 6px 0 18px;
-  font-size: clamp(32px, 4vw, 48px);
-  line-height: 1.1;
+  margin: 6px 0 20px;
+  font-size: clamp(34px, 4.6vw, 60px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
 }
 .light {
   color: var(--cream);
@@ -69,36 +71,46 @@
   margin-top: 26px;
 }
 .padSection {
-  padding: 0 24px 90px;
+  padding: 0 24px 110px;
 }
 
 /* ---------- Hero ---------- */
 
 .hero {
   position: relative;
-  min-height: 640px;
+  min-height: clamp(660px, 100svh, 940px);
   display: flex;
   align-items: center;
   overflow: hidden;
-  background: #0c1a10;
+  background: var(--night);
 }
 .heroBg {
   object-fit: cover;
-  object-position: center 30%;
+  object-position: center 28%;
 }
 .heroShade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to left, rgba(8, 20, 11, 0) 30%, rgba(8, 20, 11, 0.85) 75%),
-    linear-gradient(to top, rgba(8, 20, 11, 0.7), rgba(8, 20, 11, 0) 45%);
+    linear-gradient(to left, rgba(8, 20, 11, 0) 34%, rgba(8, 20, 11, 0.9) 78%),
+    linear-gradient(to top, rgba(8, 20, 11, 0.85), rgba(8, 20, 11, 0) 42%),
+    linear-gradient(to bottom, rgba(8, 20, 11, 0.55), rgba(8, 20, 11, 0) 22%);
+}
+/* Contour lines of the ridge behind the text */
+.heroShade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/contours.svg') center / cover no-repeat;
+  opacity: 0.09;
+  mask-image: linear-gradient(to left, transparent 40%, #000 75%);
 }
 .heroInner {
   position: relative;
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 48px 24px;
+  padding: calc(var(--header-h) + 40px) 24px 150px;
   display: flex;
   justify-content: flex-start;
 }
@@ -106,11 +118,11 @@
   justify-content: flex-end;
 }
 .heroText {
-  max-width: 520px;
+  max-width: 600px;
   color: var(--cream);
 }
 .rank {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-size: 18px;
   color: var(--sage);
   font-weight: 600;
@@ -118,44 +130,99 @@
 .h1 {
   margin: 0;
   font-weight: 900;
-  font-size: clamp(44px, 6vw, 76px);
-  line-height: 1.02;
+  font-size: clamp(48px, 7.4vw, 108px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
   color: var(--cream);
 }
 .years {
-  margin: 10px 0 0;
+  margin: 18px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font-family: var(--serif);
   font-size: 26px;
+  font-weight: 500;
   color: var(--gold);
 }
+.years::after {
+  content: '';
+  flex: none;
+  width: 72px;
+  height: 2px;
+  background: var(--gold);
+  opacity: 0.6;
+}
 .intro {
-  margin: 18px 0 28px;
+  margin: 18px 0 30px;
+  max-width: 500px;
   font-size: 19px;
   line-height: 1.6;
   color: #e9ece4;
 }
 .meet {
-  border-color: var(--cream);
-  font-weight: 700;
-}
-.cue {
-  position: absolute;
-  bottom: 58px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid rgba(238, 241, 234, 0.7);
+  align-self: center;
+  padding: 8px 4px;
   color: var(--cream);
+  font-weight: 700;
+  font-size: 18px;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.meet:hover {
+  color: #fff;
+}
+
+/* Fundraising progress along the foot of the hero */
+.heroFund {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 62px;
+  z-index: 2;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  z-index: 2;
+  gap: 16px;
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 16px;
 }
-.cue:hover {
+.heroFund:hover {
   color: #fff;
-  border-color: #fff;
+}
+.heroFundText b {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+}
+.heroFundBar {
+  flex: 1;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(238, 241, 234, 0.25);
+  overflow: hidden;
+}
+.heroFundBar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--gold);
+}
+.heroFundPct {
+  font-weight: 800;
+  color: var(--gold);
+}
+.heroFundMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid rgba(238, 241, 234, 0.3);
 }
 .ridge {
   position: absolute;
@@ -167,27 +234,61 @@
   fill: var(--cream);
 }
 
+/* Phones: the photo keeps his face clear on top; the words follow beneath it */
 @media (max-width: 820px) {
   .hero {
-    min-height: 620px;
-    align-items: flex-end;
+    min-height: 0;
+    display: block;
   }
   .heroBg {
-    object-position: 72% center;
+    height: 440px !important;
+    object-position: 74% 22%;
+  }
+  .heroShade {
+    background:
+      linear-gradient(to bottom, rgba(11, 22, 15, 0.55), rgba(11, 22, 15, 0) 90px),
+      linear-gradient(to bottom, rgba(11, 22, 15, 0) 220px, var(--night) 430px);
+  }
+  .heroShade::after {
+    mask-image: linear-gradient(to bottom, transparent 380px, #000 520px);
   }
   .heroInner {
-    padding-bottom: 120px;
+    padding: 330px 20px 150px;
+  }
+  .h1 {
+    font-size: clamp(46px, 13.5vw, 64px);
+  }
+  .heroFund {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    bottom: 64px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .heroFundText {
+    flex-basis: 100%;
+  }
+  .heroFundMore {
+    display: none;
   }
 }
 
 /* ---------- From the ridge (aerial image) ---------- */
 
 .ridgeSection {
-  padding: 80px 24px 40px;
+  padding: 100px 24px 50px;
+}
+.ridgeSection .h2Big {
+  max-width: 16ch;
+}
+.ridgeSection .lead {
+  font-size: 20px;
+  margin-bottom: 40px;
 }
 .aerial {
   position: relative;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
   overflow: hidden;
   aspect-ratio: 2 / 1;
   background: #2b4a33;
@@ -262,20 +363,22 @@
 /* ---------- Where we stand ---------- */
 
 .standSection {
-  padding: 40px 24px 80px;
+  padding: 50px 24px 110px;
 }
 .stand {
   background: var(--green);
   color: var(--cream);
-  border-radius: var(--radius);
-  padding: clamp(28px, 4vw, 56px);
+  border-radius: var(--radius-lg);
+  padding: clamp(28px, 4.5vw, 64px);
+  box-shadow: var(--shadow-lift);
 }
 .stand h2 {
   margin-bottom: 8px;
 }
 .goal {
-  margin: 0 0 26px;
+  margin: 0 0 30px;
   color: var(--sage);
+  font-size: 18px;
 }
 .goal b {
   color: #fff;
@@ -283,25 +386,49 @@
 .raised {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--serif);
   font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 30px);
   margin: 0 0 8px;
 }
+.raised span:last-child {
+  color: var(--gold);
+  font-weight: 900;
+  font-size: 1.35em;
+}
 .asOf {
-  margin: 10px 0 28px;
+  margin: 10px 0 34px;
   font-size: 15px;
   color: var(--sage);
 }
+/* Milestones are waymarks along a trail: a dashed path, gold where already walked */
 .milestones {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
 }
 .milestones li {
+  position: relative;
   display: flex;
-  gap: 14px;
+  gap: 16px;
+  padding-bottom: 22px;
+}
+.milestones li:last-child {
+  padding-bottom: 0;
+}
+.milestones li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  bottom: 2px;
+  inset-inline-start: 13px;
+  border-inline-start: 2px dashed rgba(207, 216, 196, 0.45);
+}
+.milestones li[data-done]:not(:last-child)::before {
+  border-color: var(--gold);
 }
 .check,
 .todo {
@@ -389,10 +516,35 @@
   }
 }
 
-/* ---------- The film ---------- */
+/* ---------- The film: "a little light dispels much darkness" ---------- */
 
 .filmSection {
-  padding: 0 24px 90px;
+  padding: 110px 24px;
+  color: var(--cream);
+  background:
+    radial-gradient(42% 60% at 76% 46%, rgba(240, 180, 60, 0.26), rgba(240, 180, 60, 0) 70%),
+    radial-gradient(30% 40% at 78% 48%, rgba(255, 226, 160, 0.18), rgba(255, 226, 160, 0) 70%),
+    var(--night);
+}
+:global([dir='ltr']) .filmSection {
+  background:
+    radial-gradient(42% 60% at 24% 46%, rgba(240, 180, 60, 0.26), rgba(240, 180, 60, 0) 70%),
+    radial-gradient(30% 40% at 22% 48%, rgba(255, 226, 160, 0.18), rgba(255, 226, 160, 0) 70%),
+    var(--night);
+}
+.filmSection .h2Big {
+  color: var(--cream);
+}
+.filmSection .kicker {
+  color: var(--gold);
+}
+.filmSection .p18 {
+  color: #dfe5d8;
+}
+.filmSection .textLink {
+  color: var(--cream);
+  text-decoration-color: var(--gold);
+  text-underline-offset: 5px;
 }
 .video {
   position: relative;
@@ -400,6 +552,9 @@
   overflow: hidden;
   aspect-ratio: 16 / 9;
   background: var(--green-deep);
+  box-shadow:
+    0 0 0 1px rgba(240, 180, 60, 0.35),
+    0 30px 80px rgba(0, 0, 0, 0.5);
 }
 .video iframe {
   position: absolute;
@@ -414,7 +569,10 @@
   color: var(--green);
 }
 .handQuote.big {
-  font-size: 34px;
+  font-size: 36px;
+}
+.filmSection .handQuote {
+  color: var(--gold);
 }
 .quoteBlock {
   margin: 0 0 22px;
@@ -438,53 +596,68 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .chapters a {
   display: flex;
   justify-content: space-between;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 12px 16px;
+  padding: 13px 2px;
+  border-bottom: 1px solid rgba(238, 241, 234, 0.18);
+  color: var(--cream);
   text-decoration: none;
   font-weight: 700;
 }
+.chapters li:first-child a {
+  border-top: 1px solid rgba(238, 241, 234, 0.18);
+}
 .chapters a:hover {
-  border-color: var(--muted);
+  color: var(--gold);
 }
 .time {
-  color: var(--muted);
+  color: var(--sage);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- A free-spirited child… ---------- */
 
 .lifeSection {
-  background: #e2e7dc;
-  padding: 90px 24px;
+  background: var(--stone);
+  padding: 120px 24px;
 }
 .lifeSection .p18:last-of-type {
   margin-bottom: 26px;
 }
+/* Snapshots laid on a table: prints with a white edge, slightly askew */
 .lifePhotos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 .lifePhotos img {
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: var(--radius);
+  border: 6px solid #fff;
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+}
+.lifePhotos img:nth-child(1) {
+  rotate: 1.6deg;
 }
 .lifePhotos img:nth-child(2) {
   object-position: 45% center;
+  rotate: -1.2deg;
+  translate: 0 14px;
+}
+.lifePhotos img:nth-child(3) {
+  rotate: 1deg;
 }
 .lifePhotos img:nth-child(4) {
   grid-column: span 3;
   aspect-ratio: 16 / 8;
   object-position: center 40%;
+  rotate: -0.6deg;
+  margin-top: 14px;
 }
 
 /* ---------- Moments ---------- */
@@ -527,35 +700,66 @@
 /* ---------- Family & friends share ---------- */
 
 .storiesSection {
-  padding: 90px 24px;
+  padding: 110px 24px;
+}
+/* One voice speaks large; two more beside it */
+.storyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0 clamp(32px, 5vw, 80px);
 }
 .storyCard {
   display: block;
-  height: 100%;
   text-decoration: none;
   color: inherit;
+  padding: 26px 0;
+  border-top: 1px solid #cfd6c4;
+}
+.storyCard:first-child {
+  grid-row: span 2;
+  border-top: 0;
+  padding: 0;
+}
+.storyCard:nth-child(2) {
+  border-top: 0;
+  padding-top: 0;
 }
 .storyCard figure {
   margin: 0;
   height: 100%;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 28px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
 }
 .storyCard blockquote {
   margin: 0;
   font-family: var(--serif);
   font-size: 22px;
   line-height: 1.4;
+  color: var(--green);
+}
+.storyCard:first-child blockquote {
+  font-size: clamp(30px, 4vw, 54px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.storyCard:first-child blockquote::before {
+  content: '”';
+  display: block;
+  height: 0.5em;
+  font-size: 3.2em;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--gold);
 }
 .storyCard figcaption {
   color: var(--muted);
   font-weight: 700;
+}
+.storyCard:first-child figcaption {
+  font-size: 19px;
 }
 .storyCard figcaption span {
   display: block;
@@ -564,6 +768,22 @@
   font-weight: 600;
   font-size: 15px;
   text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.storyCard:hover blockquote {
+  color: var(--green-hover);
+}
+@media (max-width: 820px) {
+  .storyGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .storyCard:nth-child(2) {
+    border-top: 1px solid #cfd6c4;
+    padding-top: 26px;
+    margin-top: 30px;
+  }
 }
 
 /* ---------- The foundation ---------- */
@@ -598,7 +818,7 @@
 .newsCard {
   position: relative;
   background: #fff;
-  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
   border-radius: var(--radius);
   overflow: hidden;
   display: flex;
@@ -633,10 +853,10 @@
 }
 .newsBody h3 {
   margin: 0;
-  font-family: var(--sans);
-  font-size: 20px;
-  line-height: 1.3;
-  color: var(--ink);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--green);
 }
 .newsBody h3 a {
   color: inherit;
@@ -659,9 +879,9 @@
 /* ---------- Playlist ---------- */
 
 .playlist {
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #0f1d14;
+  background: var(--night);
   color: var(--cream);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
@@ -699,7 +919,7 @@
 .contactSection {
   background: var(--green);
   color: var(--cream);
-  padding: 80px 24px;
+  padding: 100px 24px;
 }
 .contactP {
   margin: 0 0 30px;
@@ -716,8 +936,9 @@
 }
 .contactGrid a {
   height: 100%;
-  background: var(--cream);
-  color: var(--green);
+  background: rgba(238, 241, 234, 0.07);
+  border: 1px solid rgba(238, 241, 234, 0.22);
+  color: var(--cream);
   border-radius: var(--radius);
   padding: 20px;
   text-decoration: none;
@@ -728,7 +949,8 @@
   overflow-wrap: anywhere;
 }
 .contactGrid a:hover {
-  background: #fff;
+  background: var(--cream);
+  color: var(--green);
 }
 .contactGrid svg {
   flex: none;

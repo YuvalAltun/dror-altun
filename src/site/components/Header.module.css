@@ -2,6 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  height: var(--header-h);
+  color: var(--green);
   border-bottom: 1px solid var(--line);
 }
 /* The blur lives on a pseudo-element: backdrop-filter on the header itself would make it the
@@ -11,18 +13,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(238, 241, 234, 0.96);
-  backdrop-filter: saturate(1.3) blur(10px);
+  background: rgba(238, 241, 234, 0.94);
+  backdrop-filter: saturate(1.3) blur(12px);
 }
 
 .inner {
   max-width: var(--container);
+  height: 100%;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
 }
 
 .logo {
@@ -31,104 +34,228 @@
   flex: none;
 }
 .logo img {
-  height: 58px;
+  height: 56px;
   width: auto;
 }
 
 .nav {
   display: flex;
-  gap: 26px;
+  gap: clamp(14px, 2.2vw, 34px);
   white-space: nowrap;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 16.5px;
 }
 .nav a {
+  position: relative;
+  padding: 8px 0;
+  color: inherit;
   text-decoration: none;
 }
-.nav a[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 6px;
+/* The current page and hovered items get a painted trail stripe underneath */
+.nav a::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: inline-start;
+  transition: transform 0.3s var(--ease);
+}
+.nav a:hover::after,
+.nav a[aria-current='page']::after {
+  transform: scaleX(1);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.icon {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  color: var(--green);
+  gap: 6px;
 }
 
 .lang {
+  color: inherit;
   font-weight: 700;
   font-size: 15px;
-  padding: 10px;
+  padding: 10px 12px;
   text-decoration: none;
 }
-
-.donate {
-  display: flex;
-  gap: 8px;
+.lang:hover {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
-.donate :global(.btn) {
+
+.donateBtn {
+  padding-inline: 26px;
+  font-size: 17px;
   white-space: nowrap;
 }
 
-/* Medium screens: tighten everything so the header stays on one line */
-@media (min-width: 821px) and (max-width: 1280px) {
-  .nav {
-    gap: 14px;
-    font-size: 15px;
-  }
-  .donate :global(.btn) {
-    padding: 8px 12px;
-    font-size: 14px;
-  }
-  .social {
-    display: none;
+/* ---------- Donate panel (opens from the header button) ---------- */
+
+.donatePanel {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--header-h) + 10px);
+  inset-inline-end: max(16px, calc((100vw - var(--container)) / 2 + 24px));
+  margin: 0;
+  width: min(380px, calc(100vw - 32px));
+  padding: 22px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--green-deep);
+  color: var(--cream);
+  box-shadow: 0 24px 60px rgba(8, 20, 11, 0.35);
+}
+.donatePanel:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.donatePanel::backdrop {
+  background: rgba(8, 20, 11, 0.28);
+  transition:
+    opacity 0.25s,
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+  opacity: 0;
+}
+.donatePanel:popover-open::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .donatePanel:popover-open::backdrop {
+    opacity: 0;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .donatePanel {
+    transition:
+      opacity 0.22s,
+      transform 0.28s var(--ease),
+      display 0.28s allow-discrete,
+      overlay 0.28s allow-discrete;
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  .donatePanel:popover-open {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .donatePanel:popover-open {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+.donateTitle {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.option {
+  display: block;
+  padding: 14px 16px;
+  border-radius: 14px;
+  text-decoration: none;
+  border: 2px solid rgba(240, 180, 60, 0.7);
+  color: var(--cream);
+}
+.option:first-of-type {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+.option:hover {
+  color: #fff;
+  border-color: var(--gold-hover);
+}
+.option:first-of-type:hover {
+  background: var(--gold-hover);
+  color: var(--ink);
+}
+.option b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.option span {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+.why {
+  align-self: flex-start;
+  margin-top: 6px;
+  color: var(--sage);
+  font-weight: 600;
+}
+.why:hover {
+  color: #fff;
+}
+
+/* ---------- Over a full-bleed opening photo the header starts see-through ---------- */
+
+@keyframes headerInk {
+  from {
+    color: var(--cream);
+    border-bottom-color: transparent;
+  }
+}
+@keyframes headerSolid {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes logoLight {
+  from {
+    filter: brightness(0) invert(1);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  :global(body:has(#main > section[data-hero]:first-of-type)) .header {
+    margin-bottom: calc(-1 * var(--header-h));
+    animation: headerInk linear both;
+    animation-timeline: scroll(root);
+    animation-range: 60px 220px;
+  }
+  :global(body:has(#main > section[data-hero]:first-of-type)) .header::before {
+    animation: headerSolid linear both;
+    animation-timeline: scroll(root);
+    animation-range: 60px 220px;
+  }
+  :global(body:has(#main > section[data-hero]:first-of-type)) .logo img {
+    animation: logoLight linear both;
+    animation-timeline: scroll(root);
+    animation-range: 60px 220px;
+  }
+}
+
 @media (min-width: 821px) and (max-width: 1000px) {
   .nav {
-    gap: 10px;
-    font-size: 14px;
-  }
-  .donate :global(.btn) {
-    padding: 7px 10px;
-    font-size: 13px;
+    font-size: 15px;
   }
   .logo img {
-    height: 46px;
+    height: 48px;
   }
 }
 
 /* Small screens: navigation moves into the menu; donation buttons into the bottom bar */
 @media (max-width: 820px) {
   .nav,
-  .donate,
-  .social {
+  .donateBtn {
     display: none;
   }
-}
-
-/* Narrow desktops: keep one donation button in the header so nothing is cut off
-   (the second option is on every page and in the footer). English labels are longer. */
-@media (min-width: 821px) and (max-width: 1100px) {
-  .donate :global(.btn-dark) {
-    display: none;
-  }
-}
-@media (min-width: 821px) and (max-width: 1320px) {
-  [dir='ltr'] .donate :global(.btn-dark) {
-    display: none;
+  .inner {
+    padding: 0 16px;
   }
 }
