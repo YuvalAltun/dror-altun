@@ -3,6 +3,7 @@ import * as migration_20261218_094303_fundraising_as_of from './20261218_094303_
 import * as migration_20261218_095552_blob_storage_fields from './20261218_095552_blob_storage_fields';
 import * as migration_20261218_104330_localized_content_model from './20261218_104330_localized_content_model';
 import * as migration_20261219_051746_news_highlights from './20261219_051746_news_highlights';
+import * as migration_20261219_054737_remove_import_fields from './20261219_054737_remove_import_fields';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261219_051746_news_highlights.up,
     down: migration_20261219_051746_news_highlights.down,
-    name: '20261219_051746_news_highlights'
+    name: '20261219_051746_news_highlights',
+  },
+  {
+    up: migration_20261219_054737_remove_import_fields.up,
+    down: migration_20261219_054737_remove_import_fields.down,
+    name: '20261219_054737_remove_import_fields'
   },
 ];

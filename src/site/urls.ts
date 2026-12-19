@@ -4,7 +4,7 @@ export const SITE_URL = 'https://dror-altun.co.il'
 
 const prefix = (lang: Lang) => (lang === 'en' ? '/en' : '')
 
-/** YYYY/MM/DD of a date in Israel time (WordPress permalinks used local dates). */
+/** YYYY/MM/DD of a date in Israel time (addresses use local dates). */
 export function ymd(date: string | Date): [string, string, string] {
   const s = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jerusalem',
@@ -16,7 +16,7 @@ export function ymd(date: string | Date): [string, string, string] {
   return [y, m, d]
 }
 
-/** News: /YYYY/MM/DD/slug/ (English under /en/) – same as the WordPress permalinks. */
+/** News: /YYYY/MM/DD/slug/ (English under /en/) – the addresses the site has always used. */
 export function newsPath(lang: Lang, slug: string, date: string | Date): string {
   const [y, m, d] = ymd(date)
   return `${prefix(lang)}/${y}/${m}/${d}/${slug}/`

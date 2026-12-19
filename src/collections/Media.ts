@@ -20,12 +20,12 @@ export const Media: CollectionConfig = {
       type: 'text',
     },
     {
-      // Original WordPress URL path (e.g. 2025/05/photo.jpg) so old links keep working.
-      name: 'wpPath',
-      label: 'WordPress path',
+      // Path of the file on the previous site (e.g. 2025/05/photo.jpg) so old links keep working.
+      name: 'legacyPath',
+      label: { he: 'נתיב באתר הקודם', en: 'Path on the previous site' },
       type: 'text',
       index: true,
-      admin: { readOnly: true, condition: (data) => Boolean(data?.wpPath) },
+      admin: { readOnly: true, condition: (data) => Boolean(data?.legacyPath) },
     },
   ],
   upload: {

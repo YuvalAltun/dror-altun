@@ -13,7 +13,6 @@
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "import:wp": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import-wp.ts",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation BLOB_READ_WRITE_TOKEN=vercel_blob_rw_schemaonly_0000 payload migrate:create",
     "typecheck": "tsc --noEmit",
@@ -36,14 +35,12 @@
     "sharp": "0.35.4"
   },
   "devDependencies": {
-    "@types/jsdom": "^30.0.0",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vercel/config": "^0.16.3",
     "eslint": "^9.16.0",
     "eslint-config-next": "16.4.6",
-    "jsdom": "28.0.0",
     "prettier": "^3.4.2",
     "tsx": "4.23.15",
     "typescript": "5.7.3"

@@ -188,7 +188,6 @@ export interface Post {
    * Generated from the title. You can change it.
    */
   slug?: string | null;
-  wpId?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -200,7 +199,7 @@ export interface Post {
 export interface Media {
   id: number;
   alt?: string | null;
-  wpPath?: string | null;
+  legacyPath?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -265,7 +264,6 @@ export interface Story {
    * Generated from the title. You can change it.
    */
   slug?: string | null;
-  wpId?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -441,7 +439,6 @@ export interface PostsSelect<T extends boolean = true> {
         id?: T;
       };
   slug?: T;
-  wpId?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -460,7 +457,6 @@ export interface StoriesSelect<T extends boolean = true> {
   category?: T;
   onHome?: T;
   slug?: T;
-  wpId?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -484,7 +480,7 @@ export interface GallerySelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  wpPath?: T;
+  legacyPath?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

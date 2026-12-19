@@ -1,6 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 
-import { publishedAtField, slugField, wpIdField, type Lang } from '../fields/shared'
+import { publishedAtField, slugField, type Lang } from '../fields/shared'
 import { revalidateSite } from '../lib/revalidate'
 import { NEWS_CATEGORIES, STORY_CATEGORIES, selectOptions } from '../site/categories'
 import { newsPath, storyPath } from '../site/urls'
@@ -132,7 +132,6 @@ export const Posts: CollectionConfig = {
       ],
     },
     slugField,
-    wpIdField,
   ],
 }
 
@@ -208,6 +207,5 @@ export const Stories: CollectionConfig = {
       admin: { position: 'sidebar', description: { he: 'עד שלושה סיפורים עם ציטוט.', en: 'Up to three stories with a quote.' } },
     },
     slugField,
-    wpIdField,
   ],
 }

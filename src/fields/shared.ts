@@ -46,13 +46,6 @@ export const slugField: Field = {
   },
 }
 
-export const wpIdField: Field = {
-  name: 'wpId',
-  label: 'WordPress ID',
-  type: 'number',
-  index: true,
-  admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.wpId) },
-}
 
 export const publishedAtField: Field = {
   name: 'publishedAt',

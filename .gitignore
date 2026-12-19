@@ -49,8 +49,8 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 
-# local WordPress backup (media is uploaded to Vercel Blob, not committed)
-/wp-backup/
+# local backup of the previous site (not committed)
+/old-site-backup/
 .vercel
 .env*.local
 /media/

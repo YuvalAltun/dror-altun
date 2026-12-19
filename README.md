@@ -3,7 +3,7 @@
 The memorial website for Dror Altun: **Next.js 16** (App Router) with **Payload CMS 3** as the admin
 panel, hosted on **Vercel** (Neon Postgres for content, Vercel Blob for uploaded media).
 
-- Site: Hebrew (RTL) at `/`, English at `/en/…`. The original WordPress URLs are kept.
+- Site: Hebrew (RTL) at `/`, English at `/en/…`. Addresses from the previous version of the site keep working.
 - Admin panel: **`/admin`**
 
 ## מדריך למנהלי האתר
@@ -37,7 +37,6 @@ docker run -d --name dror-pg -e POSTGRES_PASSWORD=dror -e POSTGRES_DB=dror -p 54
 cp .env.example .env   # DATABASE_URL=postgres://postgres:dror@127.0.0.1:54329/dror
 npm install
 npm run dev            # http://localhost:3000, admin at /admin
-npm run import:wp      # fill the local database from wp-backup/ (idempotent)
 ```
 
 Checks: `npm run typecheck`, `npm run lint`.
@@ -53,7 +52,6 @@ Checks: `npm run typecheck`, `npm run lint`.
 | `src/site/data.ts` | All content queries (Payload Local API, server-only). |
 | `src/site/i18n.ts`, `urls.ts`, `seo.tsx`, `categories.ts` | Page paths per language, shared strings and links, URL helpers, metadata/JSON-LD. |
 | `src/collections/`, `src/globals/` | Admin content model: news (`posts`), `stories`, `gallery`, `media`, `redirects`, `users`; `fundraising`. |
-| `scripts/import-wp.ts` | One-off WordPress import (media, news, stories, gallery, fundraising, redirects). |
 | `public/images/` | Design images used by the fixed pages (served through `next/image`). |
 
 **Content model:** news and stories are localized (`he` default, `en`, no fallback). An item appears

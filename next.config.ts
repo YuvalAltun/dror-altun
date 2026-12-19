@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
-  // WordPress URLs end with a slash; keep them identical.
+  // The site's addresses have always ended with a slash; keep them identical.
   trailingSlash: true,
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
